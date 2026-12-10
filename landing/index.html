@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CanvasSheet — Canvas で描く軽量スプレッドシート</title>
+<meta name="description" content="CanvasSheet は Canvas + 差分描画で動く軽量・高速なスプレッドシートグリッド。Excel 互換のコピー&ペースト、条件付き書式、変更追跡、テーマ切替を備えた業務システム向け JS ライブラリ。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" />
+<link rel="stylesheet" href="../src/styles.css" />
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='3' width='26' height='26' rx='5' fill='%232173c7'/><rect x='3' y='3' width='26' height='9' fill='%23185a9c'/><line x1='3' y1='12' x2='29' y2='12' stroke='white' stroke-width='1.5'/><line x1='12' y1='12' x2='12' y2='29' stroke='white' stroke-width='1.5'/></svg>" />
+</head>
+<body>
+
+<!-- ====== Top nav ====== -->
+<header class="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="CanvasSheet">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+          <rect x="1.5" y="1.5" width="13" height="13" rx="2" stroke="#ffffff" stroke-width="1.6"/>
+          <line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#ffffff" stroke-width="1.3"/>
+          <line x1="5.5" y1="5.5" x2="5.5" y2="14.5" stroke="#ffffff" stroke-width="1.3"/>
+        </svg>
+      </span>
+      <span>CanvasSheet</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">特徴</a>
+      <a href="#demo">ライブデモ</a>
+      <a href="#code">コード例</a>
+      <a href="#compare">比較</a>
+      <a href="#install">始め方</a>
+    </nav>
+    <span class="nav-spacer"></span>
+    <div class="nav-cta">
+      <a class="btn ghost" href="https://github.com/blacktools-jp/CanvasSheet" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn primary" href="#demo">デモを見る</a>
+    </div>
+  </div>
+</header>
+
+<!-- ====== Hero ====== -->
+<section id="top" class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>JavaScript Spreadsheet Grid</span>
+      <h1 class="hero-title">Canvas で描く、<br><span class="accent">軽量スプレッドシート</span>。</h1>
+      <p class="hero-sub">
+        CanvasSheet は、Canvas と差分描画で構築された業務システム向けグリッドコンポーネント。
+        Excel 互換のコピー&amp;ペースト、条件付き書式、変更追跡を備え、数万行のデータも滑らかに扱えます。
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary large" href="#demo">ライブデモを試す</a>
+        <a class="btn large" href="#install">ドキュメント</a>
+      </div>
+      <div class="hero-meta">
+        <span class="item"><strong>0</strong> 依存パッケージ</span>
+        <span class="item"><strong>~30KB</strong> gzipped (~107KB min)</span>
+        <span class="item"><strong>ESM</strong> モジュール</span>
+      </div>
+    </div>
+    <div class="code-card" aria-hidden="false">
+      <div class="code-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="file">app.js</span>
+      </div>
+      <pre><span class="c">// 10行で動くスプレッドシート</span>
+<span class="k">import</span> { <span class="a">CanvasSheet</span> } <span class="k">from</span> <span class="s">'canvas-sheet'</span>;
+
+<span class="k">const</span> sheet = <span class="k">new</span> <span class="a">CanvasSheet</span>(<span class="s">'#grid'</span>, {
+  columns: [
+    { field: <span class="s">'id'</span>,    header: <span class="s">'ID'</span>,    width: <span class="n">60</span> },
+    { field: <span class="s">'name'</span>,  header: <span class="s">'顧客名'</span>, width: <span class="n">200</span> },
+    { field: <span class="s">'amount'</span>,header: <span class="s">'金額'</span>,   width: <span class="n">120</span>,
+      type: <span class="s">'currency'</span>, align: <span class="s">'right'</span> },
+  ],
+  data: customers,
+});</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Features ====== -->
+<section id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Features</span>
+      <h2>業務システムに必要なものを、ひと通り。</h2>
+      <p>SpreadJS / AG Grid に近い操作感を、軽量な依存ゼロのバンドルで。</p>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/>
+          </svg>
+        </div>
+        <h3>Canvas + bitBlt (ビットブロック転送) で高速</h3>
+        <p>仮想スクロールと bitBlt (ビットブロック転送) 差分描画により、数万行のスクロールも 60fps をキープ。DOM ノードに依存しません。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+          </svg>
+        </div>
+        <h3>Excel 互換のコピー&amp;ペースト</h3>
+        <p>Excel で範囲コピー → グリッドへ貼付、グリッド範囲 → Excel に書式付き貼付、どちらも自然に動作します。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </div>
+        <h3>条件付き書式・並び替え・フィルタ</h3>
+        <p>列定義に <code>cellStyle</code> 関数を渡すだけで条件付き書式。列ヘッダのクリックで並び替え、ドロップダウンでフィルタが動作します。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/>
+            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+            <path d="M8 16H3v5"/>
+          </svg>
+        </div>
+        <h3>大量操作の負荷分散</h3>
+        <p>数千行を超えるペーストや一括更新は自動的にチャンク分割。プログレスを表示しつつ UI スレッドを止めません。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </div>
+        <h3>変更追跡と保存</h3>
+        <p>編集・追加・削除を row 単位で追跡。<code>save({ mode: 'delta' })</code> で差分のみ取得し、API 連携を最小限に。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/>
+            <path d="M2 12h20"/>
+          </svg>
+        </div>
+        <h3>テーマ切替</h3>
+        <p>SpreadJS / Excel / Google Sheets 風のテーマを内蔵。CSS 変数のみで簡単にブランドカラーへ調整できます。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+        </div>
+        <h3>自動テキスト折り返しと可変行高</h3>
+        <p>セル幅を超える長文も自動折り返し。行内のテキスト量に連動して行の高さが動的にフィット。二分探索による極小レイテンシ計算を実現。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 8h20v8H2zM6 12h1v1H6zM11 12h1v1h-1zM16 12h2v1h-2z"/>
+          </svg>
+        </div>
+        <h3>音声読み上げ同期 (A11y対応)</h3>
+        <p>フォーカスを妨げずに <code>aria-live</code> で音声案内をグリッド操作に同期。重複代入を排したキャッシュガードで超高速描画を阻害しません。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <path d="M9 17H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/>
+            <path d="m15 13 4 4-4 4"/>
+            <path d="M19 17H11"/>
+          </svg>
+        </div>
+        <h3>列のドラッグ移動 (再配置)</h3>
+        <p>列ヘッダを掴んでドラッグすることで直感的かつ動的に列順を再配置可能（<code>allowColumnMove: true</code>）。非表示列も考慮したスキップ処理やテーマ連動表示に対応。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <h3>行編集モーダル &amp; 警告ダイアログ</h3>
+        <p>セルダブルクリックで行全体の編集を行うモーダルが起動。キーボード移動（Enter/Tab）での快適な入力に加え、未保存変更の破棄時に警告する堅牢な親切設計。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+            <path d="M8 6v12M16 6v12"/>
+          </svg>
+        </div>
+        <h3>多段ヘッダー (headerGroup)</h3>
+        <p>列定義に <code>headerGroup</code> を指定するだけで関連する列グループをバナー表示。ドラッグ並び替え時も動的にグループを自動再構築します。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 3v18"/>
+          </svg>
+        </div>
+        <h3>固定列 (frozenColumns)</h3>
+        <p><code>frozenColumns: K</code> で先頭列を水平スクロール時に固定表示。非表示列（<code>visible: false</code>）が含まれる場合もスマートにスキップして正確に固定。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="6" width="16" height="12" rx="2"/>
+            <path d="M10 12h4M12 10v4"/>
+          </svg>
+        </div>
+        <h3>ボタン &amp; リンク型アクションセル</h3>
+        <p><code>type: 'button'</code> や <code>type: 'link'</code> でセル内にクリック可能なボタンやリンクを直接埋め込み。誤編集をブロックしつつ操作イベントを即時発火。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h10M4 18h6"/>
+            <circle cx="17" cy="15" r="3"/>
+          </svg>
+        </div>
+        <h3>Autocomplete &amp; 選択入力ガード</h3>
+        <p>ドロップダウン付きオートコンプリート。<code>allowCustom: false</code> で事前定義された選択肢以外の入力を物理的にシャットアウト。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+        </div>
+        <h3>選択範囲のリアルタイム統計集計</h3>
+        <p>セル範囲選択時に <code>COUNT</code> / <code>SUM</code> / <code>AVERAGE</code> をミリ秒単位で高速自動算出。数値・文字列混在やゼロ除算を安全にガード。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 6h18"/>
+            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+            <line x1="10" y1="11" x2="10" y2="17"/>
+            <line x1="14" y1="11" x2="14" y2="17"/>
+          </svg>
+        </div>
+        <h3>メモリの完全解放 (destroy)</h3>
+        <p><code>destroy()</code> ライフサイクルに対応。全てのイベントリスナー解除、ResizeObserver の切断、DOM要素クリーンアップと参照解放を自動で行い、SPAでのリークを防ぎます。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+          </svg>
+        </div>
+        <h3>読み書きデータソースの完全分離</h3>
+        <p>読み込みデータソース (Read API/レプリカ) と書き込みデータソース (Write API/Primary) を完全に分離。<code>onSave</code> と <code>saveMode: 'delta'</code> により変更差分だけを正確に別エンドポイントへ保存できます。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+        </div>
+        <h3>大量フィールドの柔軟マッピング</h3>
+        <p>数十〜数百の項目を持つ大容量モデルでも、スプレッド構文 (<code>...row</code>) やマッピング辞書パターンを活用して極少コードで簡単に型・プロパティ名を変換できます。</p>
+      </div>
+
+      <div class="feature">
+        <div class="icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h3>高度な描画エンジンの完全隠蔽 (DX重視)</h3>
+        <p>bitBlt ビットブロック転送やサブピクセル座標計算など、自作では極めて高難度な 2D 描画アルゴリズムを内部に完全カプセル化。アプリ開発者は数行書くだけで最高峰の爆速・省エネ性能のみを享受できます。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Live demo ====== -->
+<section id="demo" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Live Demo</span>
+      <h2>SaaS 顧客管理ダッシュボード</h2>
+      <p>200 件の顧客データに条件付き書式を適用。クリック・編集・コピー&amp;ペースト・並び替えを実際に試せます。</p>
+    </div>
+
+    <div class="demo-wrap">
+      <div class="demo-toolbar">
+        <span class="crumb">顧客一覧</span>
+        <span class="meta">2026 年度 / 200 件</span>
+        <span class="sp"></span>
+        <div class="legend" style="margin-right:16px;">
+          <span class="chip"><span class="swatch" style="background:#e5e7eb"></span>Free</span>
+          <span class="chip"><span class="swatch" style="background:#dbeafe"></span>Standard</span>
+          <span class="chip"><span class="swatch" style="background:#ede9fe"></span>Pro</span>
+          <span class="chip"><span class="swatch" style="background:#fef3c7"></span>Enterprise</span>
+        </div>
+        <label style="margin-right:16px; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="toggleWrap" checked style="cursor:pointer;" />
+          <span>自動折り返し (メモ列)</span>
+        </label>
+        <label>テーマ
+          <select id="demoTheme">
+            <option value="spreadjs">SpreadJS 風</option>
+            <option value="excel">Excel 365 風</option>
+            <option value="google">Google Sheets 風</option>
+          </select>
+        </label>
+      </div>
+      <div class="demo-host"><div id="demoGrid"></div></div>
+      
+      <!-- 選択集計ステータスバー (COUNT / SUM / AVERAGE) -->
+      <div class="demo-stats-bar" style="background:#0f172a; border-top:1px solid #334155; padding:8px 16px; font-family:'JetBrains Mono', monospace; font-size:12px; color:#cbd5e1; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="color:#38bdf8; font-weight:bold;">[選択領域の統計集計]:</span>
+          <span id="statCount" style="background:#1e293b; padding:2px 8px; border-radius:4px; border:1px solid #475569;">COUNT: 0</span>
+          <span id="statSum" style="background:#1e293b; padding:2px 8px; border-radius:4px; border:1px solid #475569;">SUM: 0</span>
+          <span id="statAvg" style="background:#1e293b; padding:2px 8px; border-radius:4px; border:1px solid #475569;">AVERAGE: 0</span>
+        </div>
+        <div id="toastMessage" style="color:#f59e0b; font-weight:500; font-size:11px; opacity:0; transition:opacity 0.3s ease;"></div>
+      </div>
+
+      <!-- A11y読み上げエミュレータ (MutationObserverで同期) -->
+      <div class="demo-a11y-emulator" style="background:#1e1e1e; border-top:1px solid var(--border); padding:10px 16px; font-family:'JetBrains Mono', monospace; font-size:12px; color:#d4d4d4; display:flex; align-items:center; gap:12px;">
+        <span style="color:#10b981; font-weight:bold; display:flex; align-items:center; gap:6px;">
+          <span style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block; animation: pulse 1.5s infinite;"></span>
+          [A11y 読み上げログ]:
+        </span>
+        <span id="a11yLogText" style="color:#a3a3a3; font-style:italic;">セルを選択すると、ここにスクリーンリーダー用の音声案内がリアルタイムに出力されます...</span>
+      </div>
+
+      <div class="demo-footnote" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <span>操作: <b>固定列(2列)</b>・<b>多段ヘッダー</b>・<b>ボタン操作</b>・<b>補完入力</b>・ドラッグ選択で<b>リアルタイム自動集計</b>を体感可能。</span>
+        <div style="display:flex; gap:10px;">
+          <a class="btn secondary" href="../examples/multi-sheet.html" style="font-size:12px; padding:6px 12px;">複数シートデモ</a>
+          <a class="btn secondary" href="../examples/iframe-integration.html" style="font-size:12px; padding:6px 12px;">Iframe双方向連携デモ (Mock)</a>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      @keyframes pulse {
+        0% { opacity: 0.4; }
+        50% { opacity: 1; }
+        100% { opacity: 0.4; }
+      }
+    </style>
+  </div>
+</section>
+
+<!-- ====== Code example ====== -->
+<section id="code">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Simple API</span>
+      <h2>シンプルな API、柔軟なカスタマイズ。</h2>
+      <p>列定義と data を渡すだけで起動。書式・イベント・保存は宣言的に。</p>
+    </div>
+
+    <div class="code-example-grid">
+      <div>
+        <h3>条件付き書式 = 純粋関数</h3>
+        <p>列定義に <code>cellStyle(value, row)</code> を渡すだけ。React/Vue を介さず、Canvas が直接描画します。</p>
+        <ul>
+          <li>セル値・行データに応じた書式</li>
+          <li>太字 / 斜体 / 文字色 / 背景色 / プレースホルダ</li>
+          <li><code>cellStyleCacheable: true</code> で結果キャッシュ</li>
+          <li>行/列ヘッダ・全選択時の動作もそのまま継承</li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <div class="code-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="file">columns.js</span>
+        </div>
+        <pre><span class="k">const</span> columns = [
+  { field: <span class="s">'orgId'</span>,   header: <span class="s">'顧客ID'</span>,   width: <span class="n">100</span> },
+  { field: <span class="s">'company'</span>, header: <span class="s">'会社名'</span>,   width: <span class="n">220</span> },
+  { field: <span class="s">'plan'</span>,    header: <span class="s">'プラン'</span>, width: <span class="n">110</span>,
+    cellStyle: (v) =&gt; PLAN_STYLE[v],
+  },
+  { field: <span class="s">'mrr'</span>,     header: <span class="s">'月額'</span>,     width: <span class="n">110</span>,
+    type: <span class="s">'currency'</span>, align: <span class="s">'right'</span>,
+    cellStyle: (v) =&gt; v &gt;= <span class="n">100000</span> ? { bold: <span class="k">true</span> } : <span class="k">null</span>,
+  },
+  { field: <span class="s">'nextRenew'</span>, header: <span class="s">'次回更新'</span>,
+    width: <span class="n">110</span>, type: <span class="s">'date'</span>,
+    cellStyle: (v) =&gt; renewStyle(v),
+  },
+];
+
+<span class="k">new</span> <span class="a">CanvasSheet</span>(<span class="s">'#grid'</span>, {
+  columns, data, theme: <span class="s">'spreadjs'</span>,
+  saveMode: <span class="s">'delta'</span>,
+  onSave: <span class="k">async</span> ({ changes }) =&gt; api.patch(changes),
+});</pre>
+      </div>
+    </div>
+
+    <div class="code-example-grid" style="margin-top: 48px;">
+      <div>
+        <h3>Read / Write 分離 &amp; 大量フィールドマッピング</h3>
+        <p>取得用 API (Read) と保存用 API (Write) を完全に分離。フィールド数が多いモデルでもマッピング辞書やスプレッド構文でシンプルにデータ変換できます。</p>
+        <ul>
+          <li>Read レプリカ / Write プライマリへの個別の非同期接続</li>
+          <li><code>saveMode: 'delta'</code> で変更箇所 (modified, inserted, deleted) のみ送信</li>
+          <li>マッピング辞書パターンで数十〜数百フィールドを一元変換</li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <div class="code-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="file">read-write-mapping.js</span>
+        </div>
+        <pre><span class="c">// ① Read API から読み込み ＆ フィールドマッピング</span>
+<span class="k">const</span> rawData = <span class="k">await</span> fetch(<span class="s">'/api/read-replica'</span>).then(r =&gt; r.json());
+<span class="k">const</span> data = rawData.map(row =&gt; ({
+  ...row,                         <span class="c">// 全フィールドを一括コピー</span>
+  id: row.PART_ID,               <span class="c">// 別名フィールドをマッピング</span>
+  statusName: STATUS_MAP[row.STATUS]
+}));
+
+<span class="k">const</span> sheet = <span class="k">new</span> <span class="a">CanvasSheet</span>(<span class="s">'#grid'</span>, {
+  columns, data, saveMode: <span class="s">'delta'</span>,
+  <span class="c">// ② Write API へ変更差分のみをマッピングして送信</span>
+  onSave: <span class="k">async</span> ({ modified, inserted, deleted }) =&gt; {
+    <span class="k">await</span> fetch(<span class="s">'/api/write-primary'</span>, {
+      method: <span class="s">'POST'</span>,
+      body: JSON.stringify({
+        updates: modified.map(r =&gt; ({ PART_ID: r.id, ...r })),
+        deletes: deleted.map(r =&gt; r.id)
+      })
+    });
+  }
+});</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Comparison ====== -->
+<section id="compare" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Comparison</span>
+      <h2>他のグリッドライブラリと比較。</h2>
+      <p>用途とライセンスに応じて最適なものを選んでください。CanvasSheet は「軽量 × Excel UX」が必要なケースに向けた選択肢です。</p>
+    </div>
+
+    <div class="compare-wrap">
+      <table class="compare">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="us">CanvasSheet</th>
+            <th>SpreadJS</th>
+            <th>AG Grid</th>
+            <th>Handsontable</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="feat">ライセンス</td>
+            <td class="us">未設定</td>
+            <td>商用</td>
+            <td>MIT / 商用 (Enterprise)</td>
+            <td>商用 (非商用 Free)</td>
+          </tr>
+          <tr>
+            <td class="feat">レンダリング</td>
+            <td class="us">Canvas (bitBlt ビットブロック転送 差分描画)</td>
+            <td>Canvas</td>
+            <td>DOM</td>
+            <td>DOM</td>
+          </tr>
+          <tr>
+            <td class="feat">依存パッケージ</td>
+            <td class="us"><span class="yes">なし</span></td>
+            <td>独自</td>
+            <td>独自</td>
+            <td>独自</td>
+          </tr>
+          <tr>
+            <td class="feat">バンドルサイズ</td>
+            <td class="us">~30 KB (gzipped) / ~107 KB (min)</td>
+            <td>~1 MB+</td>
+            <td>~500 KB+</td>
+            <td>~500 KB+</td>
+          </tr>
+          <tr>
+            <td class="feat">Excel 互換コピペ</td>
+            <td class="us"><span class="yes">対応</span></td>
+            <td><span class="yes">対応</span></td>
+            <td><span class="partial">Enterprise</span></td>
+            <td><span class="yes">対応</span></td>
+          </tr>
+          <tr>
+            <td class="feat">条件付き書式</td>
+            <td class="us"><span class="yes">関数ベース</span></td>
+            <td><span class="yes">ルール</span></td>
+            <td><span class="yes">cellStyle</span></td>
+            <td><span class="yes">renderer</span></td>
+          </tr>
+          <tr>
+            <td class="feat">変更追跡 (delta save)</td>
+            <td class="us"><span class="yes">組込み</span></td>
+            <td><span class="partial">手動</span></td>
+            <td><span class="partial">手動</span></td>
+            <td><span class="partial">手動</span></td>
+          </tr>
+          <tr>
+            <td class="feat">数式エンジン</td>
+            <td class="us"><span class="no">非対応</span></td>
+            <td><span class="yes">対応</span></td>
+            <td><span class="no">非対応</span></td>
+            <td><span class="yes">HyperFormula</span></td>
+          </tr>
+          <tr>
+            <td class="feat">フレームワーク</td>
+            <td class="us">Vanilla JS</td>
+            <td>React / Vue / Angular</td>
+            <td>React / Vue / Angular</td>
+            <td>React / Vue / Angular</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="color:var(--ink-mute); font-size:12px; margin-top:12px; text-align:center;">
+      ※ 各製品の機能・サイズは公開情報に基づく目安です。最新の仕様は各公式ドキュメントをご確認ください。
+    </p>
+  </div>
+</section>
+
+<!-- ====== Install ====== -->
+<section id="install">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Get Started</span>
+      <h2>始め方は 3 通り。</h2>
+      <p>すぐ試したいなら CDN、本格的に組み込むなら npm、ソース管理下に置きたいならローカル配置。</p>
+    </div>
+
+    <div class="install-grid">
+      <div class="install-card">
+        <h4>CDN で 1 行</h4>
+        <pre><span class="c">&lt;!-- index.html --&gt;</span>
+&lt;<span class="a">script type</span>=<span class="s">"module"</span>&gt;
+  <span class="a">import</span> { CanvasSheet }
+    <span class="a">from</span> <span class="s">'https://cdn.example/canvas-sheet'</span>;
+  <span class="a">new</span> CanvasSheet(<span class="s">'#grid'</span>, opts);
+&lt;/<span class="a">script</span>&gt;</pre>
+      </div>
+      <div class="install-card">
+        <h4>npm で組込み</h4>
+        <pre><span class="c"># パッケージインストール</span>
+npm install canvas-sheet
+
+<span class="c"># 任意の bundler で import</span>
+<span class="a">import</span> { CanvasSheet }
+  <span class="a">from</span> <span class="s">'canvas-sheet'</span>;</pre>
+      </div>
+      <div class="install-card">
+        <h4>ローカル配置</h4>
+        <pre><span class="c"># src/ を丸ごとコピー</span>
+cp -r canvas-sheet/src
+    ./vendor/canvas-sheet
+
+<span class="c"># ES Module としてロード</span>
+<span class="a">import</span> { CanvasSheet }
+  <span class="a">from</span> <span class="s">'./vendor/canvas-sheet/CanvasSheet.js'</span>;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CTA strip ====== -->
+<section class="cta-strip">
+  <div class="container">
+    <h2>業務アプリのグリッドを、軽くしよう。</h2>
+    <p>ソースはこのリポジトリで公開しています。利用条件は未設定のため、組み込み前に確認してください。</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a class="btn large" href="#demo">デモを開く</a>
+      <a class="btn ghost large" href="https://github.com/blacktools-jp/CanvasSheet" target="_blank" rel="noopener">GitHub で見る</a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Footer ====== -->
+<footer class="site">
+  <div class="container foot-grid">
+    <span class="brand">
+      <span class="logo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="none">
+          <rect x="1.5" y="1.5" width="13" height="13" rx="2" stroke="#ffffff" stroke-width="1.6"/>
+          <line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#ffffff" stroke-width="1.3"/>
+          <line x1="5.5" y1="5.5" x2="5.5" y2="14.5" stroke="#ffffff" stroke-width="1.3"/>
+        </svg>
+      </span>
+      <span>CanvasSheet</span>
+    </span>
+    <span class="sp"></span>
+    <a href="../examples/basic.html">Basic</a>
+    <a href="../examples/showcase.html">Showcase</a>
+    <a href="https://github.com/blacktools-jp/CanvasSheet" target="_blank" rel="noopener">GitHub</a>
+    <span class="copy">&copy; 2026 Blacktools</span>
+  </div>
+</footer>
+
+<!-- ====== Demo script ====== -->
+<script type="module">
+import { CanvasSheet } from '../src/CanvasSheet.js';
+import { generateCustomers } from './datasets/saas-customers.js';
+
+// ===== Conditional formatting =====
+const PLAN_STYLE = {
+  'Free':       { bg: '#e5e7eb', color: '#4b5563' },
+  'Standard':   { bg: '#dbeafe', color: '#1e40af' },
+  'Pro':        { bg: '#ede9fe', color: '#5b21b6' },
+  'Enterprise': { bg: '#fef3c7', color: '#92400e', bold: true },
+};
+const STATUS_STYLE = {
+  '契約中': { bg: '#dcfce7', color: '#166534' },
+  '体験中': { bg: '#cffafe', color: '#155e75' },
+  '商談中': { bg: '#fef3c7', color: '#92400e' },
+  '解約済': { bg: '#fee2e2', color: '#991b1b' },
+  '失注':   { bg: '#f3f4f6', color: '#6b7280', italic: true },
+};
+
+const TODAY = new Date(2026, 4, 26);
+TODAY.setHours(0, 0, 0, 0);
+const MS_DAY = 86400000;
+
+function planStyle(v) { return PLAN_STYLE[v] || null; }
+function statusStyle(v) { return STATUS_STYLE[v] || null; }
+function mrrStyle(v) {
+  if (typeof v !== 'number') return null;
+  if (v >= 100000) return { bold: true, color: '#0f4378' };
+  return null;
+}
+function renewStyle(v, row) {
+  if (!(v instanceof Date)) return null;
+  if (row && (row.status === '解約済' || row.status === '失注')) return null;
+  const d = new Date(v);
+  d.setHours(0, 0, 0, 0);
+  const diff = (d.getTime() - TODAY.getTime()) / MS_DAY;
+  if (diff < 0) {
+    // past due — italic + muted red for "strikethrough-like" effect
+    return { italic: true, color: '#b3261e' };
+  }
+  if (diff <= 30) {
+    return { bold: true, color: '#c0241a' };
+  }
+  return null;
+}
+function memoStyle(v) {
+  if (v == null || v === '') {
+    return { italic: true, color: '#9aa3b2', placeholder: '(未記入)' };
+  }
+  return null;
+}
+
+// ===== Columns =====
+const showToast = (msg) => {
+  const toast = document.getElementById('toastMessage');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+};
+
+const columns = [
+  { field: 'orgId',     header: '顧客ID',   width: 100, align: 'left', headerGroup: '基本情報' },
+  {
+    field: 'company',   header: '会社名',   width: 200, type: 'link', headerGroup: '基本情報',
+    onClick: (row) => showToast(`🔗 リンククリック: ${row.company} (ID: ${row.orgId})`),
+  },
+  { field: 'contact',   header: '担当者',   width: 100, headerGroup: '基本情報' },
+  {
+    field: 'plan', header: 'プラン', width: 110, align: 'center', headerGroup: '契約・プラン',
+    type: 'autocomplete', options: ['Free', 'Standard', 'Pro', 'Enterprise'], allowCustom: false,
+    cellStyle: planStyle, cellStyleCacheable: true,
+  },
+  {
+    field: 'mrr', header: '月額 (円)', width: 110, type: 'currency', align: 'right', headerGroup: '契約・プラン',
+    cellStyle: mrrStyle,
+  },
+  {
+    field: 'status', header: 'ステータス', width: 100, align: 'center', headerGroup: '契約・プラン',
+    type: 'autocomplete', options: ['契約中', '体験中', '商談中', '解約済', '失注'], allowCustom: false,
+    cellStyle: statusStyle, cellStyleCacheable: true,
+  },
+  {
+    field: 'action', header: '操作', width: 80, align: 'center', type: 'button', buttonText: '詳細', headerGroup: '契約・プラン',
+    onClick: (row) => showToast(`🔘 ボタン操作: ${row.company} の詳細モーダル起動`),
+  },
+  {
+    field: 'startDate', header: '契約開始日', width: 110, type: 'date', align: 'center', headerGroup: '契約期間',
+  },
+  {
+    field: 'nextRenew', header: '次回更新日', width: 110, type: 'date', align: 'center', headerGroup: '契約期間',
+    cellStyle: (v, row) => renewStyle(v, row),
+  },
+  {
+    field: 'memo', header: 'メモ', width: 220, wrapText: true, headerGroup: 'その他',
+    cellStyle: memoStyle,
+    format: (v) => (v == null || v === '') ? '(未記入)' : String(v),
+  },
+];
+
+// ===== Mount =====
+const sheet = new CanvasSheet('#demoGrid', {
+  columns,
+  data: generateCustomers(200, 42),
+  theme: 'spreadjs',
+  frozenColumns: 2,
+  filtering: 'on',
+});
+
+// ===== Selection Stats Realtime Calculation =====
+function updateSelectionStats() {
+  const sel = sheet.getSelections();
+  if (!sel || sel.length === 0) {
+    document.getElementById('statCount').textContent = 'COUNT: 0';
+    document.getElementById('statSum').textContent = 'SUM: 0';
+    document.getElementById('statAvg').textContent = 'AVERAGE: 0';
+    return;
+  }
+  const s = sel[0];
+  const displayData = sheet.getData();
+  let count = 0;
+  let sum = 0;
+  let numCount = 0;
+
+  for (let r = s.row; r < s.row + s.rowCount; r++) {
+    const rowObj = displayData[r];
+    if (!rowObj) continue;
+    for (let c = s.col; c < s.col + s.colCount; c++) {
+      const colDef = sheet._columns[c];
+      if (!colDef || colDef.visible === false) continue;
+      count++;
+      const val = rowObj[colDef.field];
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        sum += val;
+        numCount++;
+      } else if (typeof val === 'string' && val.trim() !== '' && !isNaN(Number(val))) {
+        sum += Number(val);
+        numCount++;
+      }
+    }
+  }
+
+  const avg = numCount > 0 ? (sum / numCount) : 0;
+  const formatNum = (n) => n.toLocaleString('ja-JP', { maximumFractionDigits: 2 });
+
+  document.getElementById('statCount').textContent = `COUNT: ${count}`;
+  document.getElementById('statSum').textContent = `SUM: ${formatNum(sum)}`;
+  document.getElementById('statAvg').textContent = `AVERAGE: ${formatNum(avg)}`;
+}
+
+// 選択状態の変更時に集計を同期するフック
+const origScheduleRender = sheet._scheduleRender.bind(sheet);
+sheet._scheduleRender = (dirty = true) => {
+  origScheduleRender(dirty);
+  updateSelectionStats();
+};
+
+// Theme switcher
+const themeSel = document.getElementById('demoTheme');
+themeSel.addEventListener('change', () => {
+  sheet.setTheme(themeSel.value);
+});
+
+// 自動折り返しトグル
+const toggleWrap = document.getElementById('toggleWrap');
+toggleWrap.addEventListener('change', () => {
+  const isChecked = toggleWrap.checked;
+  // memo列 (インデックス 9) の wrapText を動的にトグル
+  const memoCol = columns.find(c => c.field === 'memo');
+  if (memoCol) memoCol.wrapText = isChecked;
+  sheet.setColumns(columns);
+});
+
+// A11y 読み上げログエミュレーション
+const a11yLogText = document.getElementById('a11yLogText');
+if (sheet._a11yEl) {
+  const observer = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      const text = sheet._a11yEl.textContent;
+      if (text) {
+        a11yLogText.textContent = text;
+        a11yLogText.style.fontStyle = 'normal';
+        a11yLogText.style.color = '#10b981';
+      }
+    }
+  });
+  observer.observe(sheet._a11yEl, { childList: true, characterData: true, subtree: true });
+}
+
+// Expose for debugging
+window.sheet = sheet;
+</script>
+
+</body>
+</html>

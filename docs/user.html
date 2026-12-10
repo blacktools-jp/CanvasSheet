@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CanvasSheet 操作ガイド</title>
+<style>
+  :root {
+    --accent: #1a73e8;
+    --accent-dark: #1558b8;
+    --text: #333;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --code-bg: #f5f6f8;
+    --side: 240px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: var(--text); }
+  body {
+    font-family: "Yu Gothic UI", "Meiryo", "Hiragino Sans", "Segoe UI", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, kbd, .mono { font-family: "Consolas", "Menlo", "Yu Gothic UI", monospace; }
+  code {
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 0.92em;
+    color: #1f2937;
+  }
+  kbd {
+    display: inline-block;
+    min-width: 1.4em;
+    padding: 2px 7px;
+    border: 1px solid #c8ccd2;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #f8f9fa;
+    color: #1f2937;
+    font-size: 0.85em;
+    line-height: 1.2;
+    text-align: center;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+
+  /* Header */
+  header.site {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: #fff;
+    padding: 36px 24px 32px;
+  }
+  header.site .inner {
+    max-width: 1100px; margin: 0 auto;
+  }
+  header.site h1 {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  header.site p {
+    margin: 0;
+    opacity: 0.92;
+    font-size: 15px;
+  }
+
+  /* Layout */
+  .layout {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: var(--side) 1fr;
+    gap: 32px;
+  }
+  nav.toc {
+    position: sticky;
+    top: 16px;
+    align-self: start;
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    padding-right: 8px;
+    border-right: 1px solid var(--border);
+    font-size: 14px;
+  }
+  nav.toc h2 {
+    margin: 0 0 10px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  nav.toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  nav.toc li { margin: 0; }
+  nav.toc a {
+    display: block;
+    padding: 5px 8px;
+    color: #444;
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+  nav.toc a:hover {
+    background: #f1f5fb;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  main { min-width: 0; }
+  main section {
+    padding: 8px 0 28px;
+    border-bottom: 1px dashed var(--border);
+  }
+  main section:last-of-type { border-bottom: none; }
+  main h2 {
+    color: var(--accent);
+    font-size: 22px;
+    margin: 28px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--accent);
+    display: inline-block;
+  }
+  main h3 {
+    font-size: 17px;
+    margin: 20px 0 6px;
+    color: #1f2937;
+  }
+  main p { margin: 8px 0 12px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+
+  .lead {
+    background: #f7faff;
+    border-left: 4px solid var(--accent);
+    padding: 14px 18px;
+    margin: 12px 0 24px;
+    border-radius: 4px;
+    color: #25323f;
+  }
+  .note {
+    background: #fff8e1;
+    border-left: 4px solid #f6b800;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14px;
+    border-radius: 4px;
+    color: #5a4500;
+  }
+  .tip {
+    background: #ecf6ec;
+    border-left: 4px solid #2e7d32;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 14px;
+    border-radius: 4px;
+    color: #1b4d20;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 12px 0 16px;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f7f8fa;
+    color: #1f2937;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td { background: #fcfcfd; }
+
+  /* Screenshot placeholder */
+  .shot {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    margin: 14px 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fafbfc;
+  }
+  .shot-caption {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: -8px;
+    margin-bottom: 16px;
+  }
+  .theme-strip {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+  .theme-strip figure { margin: 0; flex: 1 1 200px; min-width: 0; }
+  .theme-strip img {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 4px;
+    display: block;
+    background: #fff;
+  }
+  .theme-strip figcaption {
+    color: #fff;
+    opacity: 0.9;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  /* Keyboard table */
+  .kbd-table td:first-child {
+    white-space: nowrap;
+    width: 36%;
+  }
+
+  footer.site {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    nav.toc {
+      position: static;
+      max-height: none;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      padding: 0 0 12px;
+    }
+    nav.toc ol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    nav.toc a { padding: 4px 10px; background: #f5f7fa; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="inner">
+    <h1>CanvasSheet 操作ガイド</h1>
+    <p>業務でグリッドを使う方向けのキーボード操作・編集・コピー貼り付け・並べ替え・フィルタの解説です。</p>
+    <div class="theme-strip">
+      <figure>
+        <img src="images/basic-spreadjs.png" alt="SpreadJS テーマのスクリーンショット" />
+        <figcaption>SpreadJS テーマ（既定）</figcaption>
+      </figure>
+      <figure>
+        <img src="images/basic-excel.png" alt="Excel テーマのスクリーンショット" />
+        <figcaption>Excel テーマ</figcaption>
+      </figure>
+      <figure>
+        <img src="images/basic-google.png" alt="Google Sheets テーマのスクリーンショット" />
+        <figcaption>Google Sheets テーマ</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" aria-label="目次">
+    <h2>目次</h2>
+    <ol>
+      <li><a href="#overview">操作の全体像</a></li>
+      <li><a href="#basic">基本操作</a></li>
+      <li><a href="#edit">セル編集</a></li>
+      <li><a href="#copy-paste">コピーと貼り付け</a></li>
+      <li><a href="#rows">行の追加・削除</a></li>
+      <li><a href="#sort">並べ替え</a></li>
+      <li><a href="#filter">フィルタ</a></li>
+      <li><a href="#shortcuts">キーボードショートカット</a></li>
+      <li><a href="#excel-diff">Excel との違い</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <p class="lead">
+      CanvasSheet は Excel や Google Sheets と同じ感覚で使えるグリッドです。基本のクリック・ドラッグ・キーボード操作はそのまま使えます。本ガイドでは独自挙動や便利機能を中心に解説します。
+    </p>
+
+    <!-- ============== 操作の全体像 ============== -->
+    <section id="overview">
+      <h2>操作の全体像</h2>
+      <p>CanvasSheet の画面は、左上のコーナー、上のヘッダ行、左の行番号列、中央のセル本体、そして編集中だけ現れる入力欄で構成されています。マウス・キーボード操作はいずれもアクティブセル (anchor) を基準に動きます。</p>
+      <img class="shot" src="diagrams/architecture.svg" alt="CanvasSheet の画面構成図" />
+      <span class="shot-caption">画面構成と入力イベントの流れ。</span>
+    </section>
+
+    <!-- ============== 基本操作 ============== -->
+    <section id="basic">
+      <h2>基本操作</h2>
+
+      <h3>セル・行・列の選択</h3>
+      <ul>
+        <li><strong>セル選択</strong>: セルを左クリック。</li>
+        <li><strong>範囲選択</strong>: ドラッグするか、開始セルをクリック後 <kbd>Shift</kbd> を押しながら終端セルをクリック。</li>
+        <li><strong>行全体</strong>: 左端の行番号セルをクリック。<kbd>Shift</kbd>+クリックで複数行選択。</li>
+        <li><strong>列全体</strong>: 列ヘッダをクリック。<kbd>Shift</kbd>+クリックで複数列選択。</li>
+        <li><strong>全選択</strong>: 左上のコーナーをクリック、または <kbd>Ctrl</kbd>+<kbd>A</kbd>。</li>
+      </ul>
+      <img class="shot" src="images/range-selection.png" alt="範囲選択のスクリーンショット" />
+      <span class="shot-caption">範囲を選択するとアクティブセルが太枠で表示されます。</span>
+
+      <h3>スクロール</h3>
+      <p>マウスホイール、または <kbd>PageDown</kbd> / <kbd>PageUp</kbd>、<kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd> で移動できます。仮想スクロールのため数万行でも軽快に動作します。</p>
+
+      <h3>列幅の変更</h3>
+      <ul>
+        <li><strong>手動</strong>: 列ヘッダの境界線をドラッグ。</li>
+        <li><strong>自動</strong>: 列の境界線を<strong>ダブルクリック</strong>、または列ヘッダ右クリック →「列幅を自動調整」。</li>
+      </ul>
+    </section>
+
+    <!-- ============== セル編集 ============== -->
+    <section id="edit">
+      <h2>セル編集</h2>
+
+      <h3>編集を開始する（インライン編集）</h3>
+      <ul>
+        <li>セルを選択して <kbd>F2</kbd> または <kbd>Enter</kbd>。</li>
+        <li>セルを選択して<strong>文字を直接入力</strong>（既存の値は上書きされます）。</li>
+      </ul>
+
+      <h3>行編集モーダル</h3>
+      <ul>
+        <li>セルを<strong>ダブルクリック</strong>すると、その行全体を編集する<strong>「行編集モーダル」</strong>が起動します。</li>
+        <li>モーダル内では、各入力フィールドを <kbd>Tab</kbd> キーで上から下へ巡回移動して連続編集でき、<kbd>Shift</kbd>+<kbd>Tab</kbd> で戻ることができます。</li>
+        <li>「保存」ボタンをクリックするか、またはキーボードショートカットで確定できます。</li>
+        <li>未保存の変更がある状態で「キャンセル」ボタンを押すか <kbd>Esc</kbd> キーでモーダルを閉じようとすると、破棄するかどうかを尋ねる警告ダイアログが表示されます。</li>
+      </ul>
+
+      <h3>編集を確定する／キャンセルする（インライン）</h3>
+      <table>
+        <thead><tr><th>キー</th><th>動作</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Enter</kbd></td><td>確定して下のセルへ移動</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>確定して上のセルへ移動</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>確定して右のセルへ移動</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>確定して左のセルへ移動</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>編集をキャンセル（元の値に戻す）</td></tr>
+        </tbody>
+      </table>
+
+      <h3>内容のクリア</h3>
+      <p>セル・範囲を選択して <kbd>Delete</kbd> または <kbd>Backspace</kbd> で値を空にします。</p>
+
+      <div class="note">
+        数値列に文字を入力した場合、内部で数値として保存できないと文字列のまま保持されます。並べ替え結果に影響することがあるので注意してください。
+      </div>
+    </section>
+
+    <!-- ============== コピー貼り付け ============== -->
+    <section id="copy-paste">
+      <h2>コピーと貼り付け</h2>
+
+      <h3>基本</h3>
+      <ul>
+        <li><kbd>Ctrl</kbd>+<kbd>C</kbd>: 選択範囲をコピー（TSV と HTML テーブルの両方をクリップボードへ）。</li>
+        <li><kbd>Ctrl</kbd>+<kbd>X</kbd>: 切り取り（コピー後に選択範囲の値をクリア）。</li>
+        <li><kbd>Ctrl</kbd>+<kbd>V</kbd>: 貼り付け。アクティブセルを左上として上書きします。</li>
+      </ul>
+
+      <h3>Excel / Google Sheets との相互運用</h3>
+      <p>クリップボードは TSV ＋ HTML テーブル形式で書き出されるため、Excel・Google Sheets・他のスプレッドシートと相互に貼り付けできます。</p>
+
+      <h3>行コピーは「挿入して貼り付け」</h3>
+      <p>左端の<strong>行番号セル</strong>をクリックして行全体をコピーし、別の行で <kbd>Ctrl</kbd>+<kbd>V</kbd> すると、上書きではなく<strong>新しい行として挿入</strong>されます。途中に行を割り込ませたいときに便利です。</p>
+      <img class="shot" src="images/paste-insert.png" alt="行コピーと挿入貼り付け" />
+
+      <h3>右クリックメニュー</h3>
+      <p>選択範囲を右クリックすると「コピー」「切り取り」「挿入して貼り付け」「貼り付け」「内容をクリア」が表示されます。「挿入して貼り付け」は通常のセルコピーでも行として挿入できます。</p>
+
+      <h3>大量データの貼り付け</h3>
+      <p>数万件規模の貼り付けは自動的にチャンク化され、画面中央に進捗オーバーレイが表示されます。<kbd>Esc</kbd> または「キャンセル」ボタンで中断できます（中断時は貼り付け前の状態に戻ります）。</p>
+      <img class="shot" src="images/chunked-progress.png" alt="チャンク貼り付けの進捗オーバーレイ" />
+    </section>
+
+    <!-- ============== 行追加・削除 ============== -->
+    <section id="rows">
+      <h2>行の追加・削除</h2>
+
+      <h3>末尾の空行プレースホルダ</h3>
+      <p>最終行の下に薄色の<strong>空行プレースホルダ</strong>が常に表示されます。この行のセルに入力するだけで新規行として確定されます（Google Sheets と同じ挙動）。</p>
+      <img class="shot" src="images/phantom-row.png" alt="末尾の空行プレースホルダ" />
+
+      <h3>任意の位置に挿入</h3>
+      <ul>
+        <li>行を右クリック →「行を上に挿入」または「行を下に挿入」。</li>
+        <li>複数行を選択した状態で「行を上に挿入」を選ぶと、選択行数分の空行が挿入されます。</li>
+      </ul>
+
+      <h3>行の削除</h3>
+      <p>行を選択して右クリック →「選択行を削除」。複数行選択にも対応しています。<kbd>Ctrl</kbd>+<kbd>Z</kbd> で元に戻せます。</p>
+    </section>
+
+    <!-- ============== 並べ替え ============== -->
+    <section id="sort">
+      <h2>並べ替え</h2>
+
+      <h3>ヘッダクリックで並べ替え</h3>
+      <p>列ヘッダをクリックするたびに <strong>昇順 → 降順 → 解除</strong> の順で切り替わります。</p>
+      <img class="shot" src="images/col-selection-sort.png" alt="昇順並べ替え" />
+
+      <h3>右クリックメニュー</h3>
+      <p>列ヘッダを右クリックすると以下が表示されます。</p>
+      <ul>
+        <li>昇順に並べ替え</li>
+        <li>降順に並べ替え</li>
+        <li>並べ替えを解除</li>
+        <li>列幅を自動調整</li>
+      </ul>
+
+      <h3>列の並び替え（ドラッグで移動）</h3>
+      <p>管理者が <strong>列の並び替え機能</strong> を有効化している場合のみ利用可能です（<code>allowColumnMove: true</code>）。</p>
+      <ul>
+        <li>列ヘッダの境界線以外の部分を掴んで左右に <strong>ドラッグ</strong> すると、列が掴まれた状態になり、新しい挿入位置を示す <strong>インジケータライン</strong> が表示されます。</li>
+        <li>ドラッグ中の列ヘッダにはホバーハイライトが適用され、任意の挿入位置でドロップすることで列の表示順を再配置できます。</li>
+        <li>非表示に設定されている列は、ドラッグ中の位置計算から自動的にスキップされます。</li>
+      </ul>
+
+      <div class="tip">
+        並べ替えはあくまで<strong>表示順</strong>を変えるだけで、元データの並びは変わりません。並べ替えた状態でも編集・コピー・貼り付けはすべて表示順で動作します。
+      </div>
+    </section>
+
+    <!-- ============== フィルタ ============== -->
+    <section id="filter">
+      <h2>フィルタ</h2>
+
+      <p>フィルタ機能が有効な場合、ヘッダ直下に<strong>フィルタ行</strong>が表示されます。表示されない場合は管理者が設定で無効にしている可能性があります。</p>
+
+      <img class="shot" src="diagrams/filter-pipeline.svg" alt="フィルタの動作 (絞り込み → 並べ替え) と UI 構成の図" />
+      <span class="shot-caption">フィルタは「絞り込み」のあとに「並べ替え」が適用されます。</span>
+
+      <h3>ドロップダウンの使い方</h3>
+      <ol>
+        <li>フィルタ行のセルをクリックしてドロップダウンを開く。</li>
+        <li>上部の検索ボックスで値を絞り込む。</li>
+        <li>チェックボックスで表示したい値のみ選択。「すべて」で一括切り替え。</li>
+        <li>「OK」で適用、「キャンセル」で破棄。</li>
+      </ol>
+      <img class="shot" src="images/filter-dropdown.png" alt="フィルタドロップダウン" />
+
+      <h3>フィルタ中のセル編集</h3>
+      <p>フィルタで非表示の行は編集対象になりません。フィルタを解除すると非表示だった行も再表示されます。</p>
+    </section>
+
+    <!-- ============== ショートカット一覧 ============== -->
+    <section id="shortcuts">
+      <h2>キーボードショートカット一覧</h2>
+
+      <p>選択範囲は「クリックしたセル (anchor)」と「Shift やドラッグで広げた終端 (focus)」の組で表現されます。行ヘッダ・列ヘッダ・コーナーをクリックした場合は、それぞれ 1 行・1 列・全範囲が選択されます。</p>
+      <img class="shot" src="diagrams/selection-model.svg" alt="選択範囲の種類 (範囲・行・列・全選択) の図" />
+      <span class="shot-caption">選択範囲の 4 つの形と、キーボードによる拡張ルール。</span>
+
+      <h3>選択・移動</h3>
+      <table class="kbd-table">
+        <thead><tr><th>キー</th><th>動作</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd></td><td>セル移動</td></tr>
+          <tr><td><kbd>Shift</kbd> + 矢印</td><td>選択範囲を拡張</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + 矢印</td><td>データの端までジャンプ（Excel互換）</td></tr>
+          <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + 矢印</td><td>データの端まで選択範囲を拡張しながらジャンプ</td></tr>
+          <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>右／左へ移動</td></tr>
+          <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>同じ行の先頭／末尾へ</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd></td><td>表の先頭／末尾へ</td></tr>
+          <tr><td><kbd>PageUp</kbd> / <kbd>PageDown</kbd></td><td>1 画面ぶんスクロール</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>全選択</td></tr>
+        </tbody>
+      </table>
+
+      <h3>編集（インライン）</h3>
+      <table class="kbd-table">
+        <thead><tr><th>キー</th><th>動作</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Enter</kbd> / <kbd>F2</kbd></td><td>インライン編集開始</td></tr>
+          <tr><td>文字キー</td><td>インライン編集開始（上書き入力）</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>インライン編集確定して下へ</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Enter</kbd></td><td>インライン編集確定して上へ</td></tr>
+          <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>インライン編集確定して右／左へ</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>インライン編集キャンセル</td></tr>
+          <tr><td><kbd>Delete</kbd> / <kbd>Backspace</kbd></td><td>選択範囲の値をクリア</td></tr>
+        </tbody>
+      </table>
+
+      <h3>行編集モーダル</h3>
+      <table class="kbd-table">
+        <thead><tr><th>キー</th><th>動作</th></tr></thead>
+        <tbody>
+          <tr><td>ダブルクリック</td><td>行編集モーダルを起動</td></tr>
+          <tr><td><kbd>Tab</kbd></td><td>次の入力フィールドへ移動</td></tr>
+          <tr><td><kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>前の入力フィールドへ移動</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>モーダルを閉じる（未保存変更がある場合は警告）</td></tr>
+        </tbody>
+      </table>
+
+      <h3>クリップボード・取り消し</h3>
+      <table class="kbd-table">
+        <thead><tr><th>キー</th><th>動作</th></tr></thead>
+        <tbody>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>コピー</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>X</kbd></td><td>切り取り</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>V</kbd></td><td>貼り付け（行コピー時は挿入）</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td><td>元に戻す</td></tr>
+          <tr><td><kbd>Ctrl</kbd>+<kbd>Y</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd></td><td>やり直し</td></tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        Mac の場合は <kbd>Ctrl</kbd> の代わりに <kbd>⌘</kbd> Command キーを使用してください。
+      </div>
+    </section>
+
+    <!-- ============== Excel との違い ============== -->
+    <section id="excel-diff">
+      <h2>Excel との違い・注意点</h2>
+      <ul>
+        <li><strong>数式は使えません</strong>。<code>=A1+B1</code> のような式を入れても文字列として保存されます。</li>
+        <li><strong>セル結合はサポートしていません</strong>。</li>
+        <li><strong>シートは 1 枚のみ</strong>です。タブによる複数シートはありません。</li>
+        <li><strong>並べ替え＝表示順のみ</strong>。元データの並びは変わりません。コピー時は表示順でコピーされます。</li>
+        <li><strong>行コピー → 貼り付けは「挿入」</strong>になります。Excel と同じ感覚で上書きしたい場合は、対象セルの範囲を選択してから貼り付けてください。</li>
+        <li><strong>末尾の空行は確定するまで保存対象外</strong>です。何か入力した瞬間に新規行として扱われます。</li>
+        <li><strong>ファイル保存・エクスポート</strong>: 管理者が画面上に保存ボタンやCSV/TSVエクスポート機能を配置している場合、表示中のデータを CSV / TSV 形式でローカルに書き出すことができます。</li>
+        <li><strong>外部システム連携</strong>: postMessage による双方向通信に対応しています。</li>
+        <li><strong>クリップボード操作には HTTPS（または localhost）が必要</strong>です。社内環境で動かない場合は管理者にご相談ください。</li>
+      </ul>
+    </section>
+
+  </main>
+</div>
+
+<footer class="site">
+  CanvasSheet 操作ガイド &middot; 不明点は管理者またはシステム担当へお問い合わせください。
+</footer>
+
+</body>
+</html>

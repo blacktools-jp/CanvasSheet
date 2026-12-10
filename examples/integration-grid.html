@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CanvasSheet — Iframe 連携ターゲット</title>
+  <link rel="stylesheet" href="../src/styles.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #grid {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="grid"></div>
+
+  <script type="module">
+    import { CanvasSheet } from '../src/CanvasSheet.js';
+
+    const columns = [
+      { field: 'code', header: '商品コード', width: 100, primaryKey: true },
+      { field: 'name', header: '商品名', width: 200 },
+      { field: 'price', header: '単価', width: 120, type: 'number', align: 'right' },
+      { field: 'stock', header: '在庫数', width: 100, type: 'number', align: 'right' }
+    ];
+
+    const data = [
+      { code: 'P001', name: '高耐久ビジネスノートPC', price: 148000, stock: 15 },
+      { code: 'P002', name: '27インチ 4Kモニター', price: 42800, stock: 32 },
+      { code: 'P003', name: 'ワイヤレスエルゴノミクスマウス', price: 8900, stock: 120 }
+    ];
+
+    const sheet = new CanvasSheet('#grid', {
+      columns,
+      data,
+      theme: 'spreadjs',
+      onChange: () => {
+        if (sheet.hasChanges()) {
+          const changes = sheet.getChanges();
+          
+          // 親ウィンドウ（ホスト側）へ変更情報を通知 (postMessage)
+          // セキュリティのため、本番環境では targetOrigin に具体的な親ドメインを指定してください
+          window.parent.postMessage({
+            type: 'cs-dirty',
+            changeCount: changes.modified.length + changes.inserted.length + changes.deleted.length,
+            changes: changes
+          }, window.location.origin);
+        }
+      }
+    });
+
+    // 親ウィンドウからのメッセージ（保存指示）を受信
+    window.addEventListener('message', (event) => {
+      // 開発・テスト用に同一オリジン（location.origin）からのメッセージのみを許容
+      if (event.origin !== window.location.origin) {
+        return;
+      }
+
+      if (event.data.type === 'cs-request-save') {
+        if (sheet.hasChanges()) {
+          const changes = sheet.getChanges();
+          
+          // 保存対象データを親に送信
+          window.parent.postMessage({
+            type: 'cs-save-payload',
+            changes: changes
+          }, window.location.origin);
+          
+          // 保存が完了したものとして状態をクリーンにする
+          sheet.markClean();
+        } else {
+          // 変更がない場合も親に通知
+          window.parent.postMessage({
+            type: 'cs-save-payload',
+            changes: null
+          }, window.location.origin);
+        }
+      }
+    });
+
+    // デバッグ用露出
+    window.sheet = sheet;
+  </script>
+</body>
+</html>

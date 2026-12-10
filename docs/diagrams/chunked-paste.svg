@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">大量貼り付けの負荷分散</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">chunkThreshold 判定 → 同期 or 非同期 (8ms バジェット) → 進捗/キャンセル</text>
+
+  <!-- entry -->
+  <rect x="350" y="80" width="200" height="56" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="450" y="105" text-anchor="middle" font-size="13" font-weight="600" fill="#1a73e8">paste / bulk update</text>
+  <text x="450" y="124" text-anchor="middle" font-size="11" fill="#5f6368">N セルを書き込む</text>
+
+  <line x1="450" y1="136" x2="450" y2="170" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- decision -->
+  <polygon points="450,180 580,235 450,290 320,235" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="450" y="228" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">N &gt; chunkThreshold ?</text>
+  <text x="450" y="246" text-anchor="middle" font-size="11" fill="#5f6368">(既定 5000 cells)</text>
+
+  <!-- left: sync -->
+  <rect x="40" y="320" width="280" height="100" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="60" y="345" font-size="13" font-weight="600" fill="#1a73e8">同期実行</text>
+  <text x="60" y="366" font-size="11" fill="#202124">N ≤ 閾値 → ループで一括書き込み</text>
+  <text x="60" y="384" font-size="11" fill="#5f6368">最後に 1 度だけ render()</text>
+  <text x="60" y="402" font-size="11" fill="#5f6368">UI ブロックは 1 フレーム以内</text>
+
+  <line x1="380" y1="270" x2="200" y2="318" stroke="#5f6368" stroke-width="2" marker-end="url(#arrGray)"/>
+  <text x="240" y="305" font-size="11" font-weight="600" fill="#5f6368">NO</text>
+
+  <!-- right: async chunked -->
+  <rect x="400" y="320" width="460" height="220" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="420" y="345" font-size="13" font-weight="600" fill="#1a73e8">非同期 (チャンク化)</text>
+
+  <rect x="420" y="360" width="180" height="40" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="510" y="385" text-anchor="middle" font-size="11" fill="#202124">セルを順に書き込む</text>
+
+  <rect x="620" y="360" width="220" height="40" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="730" y="385" text-anchor="middle" font-size="11" fill="#202124">経過時間 ≥ 8ms ?</text>
+
+  <line x1="600" y1="380" x2="618" y2="380" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="420" y="412" width="200" height="40" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="520" y="437" text-anchor="middle" font-size="11" fill="#202124">setTimeout(0) で yield</text>
+
+  <rect x="640" y="412" width="200" height="40" rx="6" fill="#1a73e8"/>
+  <text x="740" y="437" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">onProgress(done,total)</text>
+
+  <path d="M730 400 L730 412" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M620 432 L640 432" stroke="#5f6368" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrGray)"/>
+  <text x="616" y="450" font-size="10" fill="#5f6368" text-anchor="end">通知</text>
+
+  <path d="M520 412 L520 380" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="528" y="402" font-size="10" fill="#5f6368">再開後ループ継続</text>
+
+  <rect x="420" y="475" width="200" height="40" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="520" y="500" text-anchor="middle" font-size="11" fill="#202124">完了 → 1 度だけ render()</text>
+
+  <rect x="640" y="475" width="200" height="40" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="740" y="494" text-anchor="middle" font-size="11" fill="#202124">Esc / キャンセル</text>
+  <text x="740" y="508" text-anchor="middle" font-size="10" fill="#5f6368">→ 全変更ロールバック</text>
+
+  <line x1="510" y1="452" x2="510" y2="473" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <line x1="520" y1="270" x2="500" y2="318" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="535" y="305" font-size="11" font-weight="600" fill="#1a73e8">YES</text>
+
+  <!-- bottom legend -->
+  <text x="40" y="555" font-size="11" fill="#5f6368">chunkThreshold = 0 で常に同期 (テスト用)。showProgressOverlay=false でオーバーレイ非表示も可能。</text>
+</svg>

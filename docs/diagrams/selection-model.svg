@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">選択モデル</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">anchor + focus → normalized rect (4 種類の選択形状)</text>
+
+  <!-- formula box -->
+  <rect x="40" y="80" width="820" height="70" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="60" y="105" font-size="12" font-weight="600" fill="#1a73e8">基本式</text>
+  <text x="60" y="128" font-size="13" fill="#202124">selection = { anchor: {r, c}, focus: {r, c} }</text>
+  <text x="60" y="144" font-size="12" fill="#5f6368">rect = normalize(anchor, focus) = { r1: min, r2: max, c1: min, c2: max }   /  active cell = anchor</text>
+
+  <!-- range -->
+  <g transform="translate(40,180)">
+    <text x="0" y="0" font-size="13" font-weight="600" fill="#202124">矩形範囲</text>
+    <rect x="0" y="14" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="36" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="58" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="80" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <!-- selection fill -->
+    <rect x="45" y="14" width="135" height="88" fill="#1a73e8" opacity="0.18"/>
+    <!-- selection border -->
+    <rect x="45" y="14" width="135" height="88" fill="none" stroke="#1a73e8" stroke-width="2"/>
+    <!-- anchor (active) -->
+    <rect x="45" y="14" width="45" height="22" fill="#fff" stroke="#1a73e8" stroke-width="2"/>
+    <!-- fill handle -->
+    <rect x="176" y="98" width="6" height="6" fill="#1a73e8"/>
+    <text x="0" y="125" font-size="11" fill="#5f6368">anchor=(0,1)  focus=(3,3)</text>
+    <text x="0" y="140" font-size="11" fill="#5f6368">drag / Shift+矢印で拡張</text>
+  </g>
+
+  <!-- row select -->
+  <g transform="translate(260,180)">
+    <text x="0" y="0" font-size="13" font-weight="600" fill="#202124">行選択</text>
+    <rect x="0" y="14" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="14" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="36" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="36" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="58" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="58" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="80" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="80" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+
+    <rect x="0" y="36" width="180" height="22" fill="#1a73e8" opacity="0.18"/>
+    <rect x="0" y="36" width="180" height="22" fill="none" stroke="#1a73e8" stroke-width="2"/>
+    <text x="0" y="125" font-size="11" fill="#5f6368">行ヘッダクリック</text>
+    <text x="0" y="140" font-size="11" fill="#5f6368">c1=0, c2=lastCol</text>
+  </g>
+
+  <!-- col select -->
+  <g transform="translate(480,180)">
+    <text x="0" y="0" font-size="13" font-weight="600" fill="#202124">列選択</text>
+    <rect x="0" y="14" width="45" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="45" y="14" width="45" height="22" fill="#1a73e8" stroke="#5f6368" stroke-width="1"/>
+    <text x="67" y="29" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">B</text>
+    <rect x="90" y="14" width="45" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="135" y="14" width="45" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+
+    <rect x="0" y="36" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="58" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="80" width="180" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+
+    <rect x="45" y="14" width="45" height="88" fill="#1a73e8" opacity="0.18"/>
+    <rect x="45" y="14" width="45" height="88" fill="none" stroke="#1a73e8" stroke-width="2"/>
+    <text x="0" y="125" font-size="11" fill="#5f6368">列ヘッダクリック</text>
+    <text x="0" y="140" font-size="11" fill="#5f6368">r1=0, r2=lastRow</text>
+  </g>
+
+  <!-- all -->
+  <g transform="translate(700,180)">
+    <text x="0" y="0" font-size="13" font-weight="600" fill="#202124">全選択</text>
+    <rect x="0" y="14" width="20" height="22" fill="#1a73e8" stroke="#1a73e8"/>
+    <rect x="20" y="14" width="160" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="36" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="36" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="58" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="58" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+    <rect x="0" y="80" width="20" height="22" fill="#e8f0fe" stroke="#5f6368" stroke-width="1"/>
+    <rect x="20" y="80" width="160" height="22" fill="#fff" stroke="#5f6368" stroke-width="1"/>
+
+    <rect x="0" y="14" width="180" height="88" fill="#1a73e8" opacity="0.18"/>
+    <rect x="0" y="14" width="180" height="88" fill="none" stroke="#1a73e8" stroke-width="2"/>
+    <text x="0" y="125" font-size="11" fill="#5f6368">コーナークリック</text>
+    <text x="0" y="140" font-size="11" fill="#5f6368">Ctrl+A</text>
+  </g>
+
+  <!-- bottom: keyboard mapping -->
+  <rect x="40" y="345" width="820" height="155" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="60" y="370" font-size="13" font-weight="600" fill="#202124">キーボードによる選択操作</text>
+
+  <text x="60" y="395" font-size="12" fill="#202124">矢印キー</text>
+  <text x="220" y="395" font-size="12" fill="#5f6368">→ anchor=focus を 1 セル移動 (単一セル選択)</text>
+
+  <text x="60" y="418" font-size="12" fill="#202124">Shift + 矢印キー</text>
+  <text x="220" y="418" font-size="12" fill="#5f6368">→ focus のみ移動。anchor 固定で矩形を拡張</text>
+
+  <text x="60" y="441" font-size="12" fill="#202124">Ctrl + Home / End</text>
+  <text x="220" y="441" font-size="12" fill="#5f6368">→ 表の先頭 / 末尾セルへジャンプ</text>
+
+  <text x="60" y="464" font-size="12" fill="#202124">Ctrl + A</text>
+  <text x="220" y="464" font-size="12" fill="#5f6368">→ 全選択 (rect = 全範囲)</text>
+
+  <text x="60" y="487" font-size="12" fill="#202124">Shift + 行/列ヘッダクリック</text>
+  <text x="220" y="487" font-size="12" fill="#5f6368">→ 直前のヘッダ選択を起点に複数行/列に拡張</text>
+</svg>

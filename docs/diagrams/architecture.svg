@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">CanvasSheet アーキテクチャ</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">DOM 構造・イベント経路・データ流れ</text>
+
+  <!-- DOM hierarchy box -->
+  <rect x="40" y="80" width="380" height="430" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="60" y="105" font-size="13" font-weight="600" fill="#1a73e8">DOM 構造</text>
+
+  <rect x="60" y="120" width="340" height="370" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="75" y="142" font-size="12" font-weight="600" fill="#202124">Container (#grid / .cs-root)</text>
+
+  <rect x="80" y="158" width="300" height="320" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="95" y="178" font-size="12" font-weight="600" fill="#202124">.cs-scroller (overflow:auto)</text>
+
+  <rect x="100" y="195" width="260" height="270" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="115" y="214" font-size="12" font-weight="600" fill="#202124">.cs-canvas-host (virtual size)</text>
+
+  <rect x="120" y="230" width="220" height="80" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="230" y="258" text-anchor="middle" font-size="12" font-weight="600" fill="#1a73e8">&lt;canvas&gt; (position: sticky)</text>
+  <text x="230" y="278" text-anchor="middle" font-size="11" fill="#5f6368">ビューポート分のみ描画</text>
+  <text x="230" y="294" text-anchor="middle" font-size="11" fill="#5f6368">高 DPI 対応 (devicePixelRatio)</text>
+
+  <rect x="120" y="325" width="220" height="50" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="230" y="346" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">.cs-editor (input/textarea)</text>
+  <text x="230" y="362" text-anchor="middle" font-size="10" fill="#5f6368">編集時のみ表示</text>
+
+  <rect x="120" y="385" width="220" height="65" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="230" y="405" text-anchor="middle" font-size="11" font-weight="600" fill="#202124">.cs-overlay-* (overlays)</text>
+  <text x="230" y="422" text-anchor="middle" font-size="10" fill="#5f6368">progress / filter dropdown</text>
+  <text x="230" y="438" text-anchor="middle" font-size="10" fill="#5f6368">context menu</text>
+
+  <!-- Event path -->
+  <rect x="460" y="80" width="400" height="200" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="480" y="105" font-size="13" font-weight="600" fill="#1a73e8">イベント経路</text>
+
+  <rect x="480" y="120" width="120" height="38" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="540" y="144" text-anchor="middle" font-size="12" fill="#202124">mousedown</text>
+
+  <rect x="640" y="120" width="120" height="38" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="700" y="144" text-anchor="middle" font-size="12" fill="#202124">hitTest(x,y)</text>
+
+  <rect x="480" y="180" width="120" height="38" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="540" y="204" text-anchor="middle" font-size="12" fill="#202124">selectCell</text>
+
+  <rect x="640" y="180" width="120" height="38" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="700" y="204" text-anchor="middle" font-size="12" fill="#202124">scheduleRender</text>
+
+  <rect x="560" y="235" width="180" height="38" rx="6" fill="#1a73e8"/>
+  <text x="650" y="259" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">RAF → render()</text>
+
+  <line x1="600" y1="139" x2="638" y2="139" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="700" y1="158" x2="540" y2="180" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="600" y1="199" x2="638" y2="199" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="700" y1="218" x2="650" y2="233" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Data flow -->
+  <rect x="460" y="300" width="400" height="210" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="480" y="325" font-size="13" font-weight="600" fill="#5f6368">データ流れ</text>
+
+  <rect x="480" y="345" width="110" height="38" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="535" y="369" text-anchor="middle" font-size="12" fill="#202124">_data (不変)</text>
+
+  <rect x="620" y="345" width="100" height="38" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="670" y="369" text-anchor="middle" font-size="12" fill="#202124">filter</text>
+
+  <rect x="750" y="345" width="100" height="38" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="800" y="369" text-anchor="middle" font-size="12" fill="#202124">sort</text>
+
+  <rect x="540" y="410" width="160" height="38" rx="6" fill="#1a73e8"/>
+  <text x="620" y="434" text-anchor="middle" font-size="12" fill="#fff" font-weight="600">_rowOrder (表示順)</text>
+
+  <rect x="720" y="410" width="130" height="38" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="785" y="434" text-anchor="middle" font-size="12" fill="#1a73e8">drawBody</text>
+
+  <line x1="590" y1="364" x2="618" y2="364" stroke="#5f6368" stroke-width="2" marker-end="url(#arrGray)"/>
+  <line x1="720" y1="364" x2="748" y2="364" stroke="#5f6368" stroke-width="2" marker-end="url(#arrGray)"/>
+  <line x1="800" y1="383" x2="620" y2="410" stroke="#5f6368" stroke-width="2" marker-end="url(#arrGray)"/>
+  <line x1="700" y1="429" x2="718" y2="429" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <text x="480" y="475" font-size="11" fill="#5f6368">_data は挿入順を保持し、表示は _rowOrder で行います。</text>
+  <text x="480" y="493" font-size="11" fill="#5f6368">setData は _data・_rowOrder を再構築し、履歴をクリアします。</text>
+</svg>

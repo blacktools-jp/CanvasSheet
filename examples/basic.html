@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>CanvasSheet — Demo</title>
+<link rel="stylesheet" href="../src/styles.css" />
+<style>
+  body {
+    margin: 0;
+    font-family: "Yu Gothic UI", "Meiryo", "Segoe UI", sans-serif;
+    background: #f5f6f8;
+    color: #1f1f1f;
+  }
+  header {
+    padding: 12px 20px;
+    background: #2173c7;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  header.excel { background: #217346; }
+  header h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  header .spacer { flex: 1; }
+  header label { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+  header select, header button {
+    font: 13px inherit;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  header button { cursor: pointer; }
+  header button:hover { background: rgba(255,255,255,0.25); }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 12px;
+    padding: 12px;
+    height: calc(100vh - 50px);
+    box-sizing: border-box;
+  }
+  .grid-wrap {
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  #grid { width: 100%; height: 100%; }
+  .panel {
+    background: #fff;
+    border: 1px solid #d0d0d0;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 13px;
+    overflow: auto;
+  }
+  .panel h2 {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2173c7;
+  }
+  .panel.excel h2 { color: #217346; }
+  .panel ul {
+    margin: 0 0 12px;
+    padding-left: 18px;
+    line-height: 1.7;
+  }
+  kbd {
+    background: #f3f3f3;
+    border: 1px solid #c8c8c8;
+    border-bottom-width: 2px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font: 12px Consolas, monospace;
+  }
+</style>
+</head>
+<body>
+<header id="hdr">
+  <h1>CanvasSheet</h1>
+  <span style="opacity:.7;font-size:12px">Canvas-based virtual-scrolling grid (Phases 1–7)</span>
+  <div class="spacer"></div>
+  <label>テーマ:
+    <select id="theme">
+      <option value="spreadjs">SpreadJS 風</option>
+      <option value="excel">Excel 365 風</option>
+      <option value="google">Google Sheets 風</option>
+    </select>
+  </label>
+  <button id="addRow">+ 行を追加</button>
+  <button id="regen">サンプル再生成</button>
+</header>
+
+<div class="layout">
+  <div class="grid-wrap"><div id="grid"></div></div>
+  <div class="panel" id="panel">
+    <h2>操作方法</h2>
+    <ul>
+      <li>クリック：セル選択</li>
+      <li>ドラッグ / <kbd>Shift</kbd>+クリック：範囲選択</li>
+      <li>行/列ヘッダクリック：行/列全体を選択</li>
+      <li>左上の角：全選択</li>
+      <li>ダブルクリック / <kbd>F2</kbd> / 文字入力：編集</li>
+      <li><kbd>Enter</kbd>=下へ確定、<kbd>Tab</kbd>=右へ確定、<kbd>Esc</kbd>=キャンセル</li>
+      <li><kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd>：コピー/切取/貼付</li>
+      <li><kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd>：Undo/Redo</li>
+      <li><kbd>Ctrl</kbd>+<kbd>矢印</kbd>：データ端へジャンプ（<kbd>Shift</kbd>で範囲拡張）</li>
+      <li><kbd>Delete</kbd>：内容クリア</li>
+      <li>列ヘッダ右端ドラッグ：列幅変更（ダブルクリックで自動調整）</li>
+      <li>右下の青い四角ドラッグ：オートフィル</li>
+      <li>列ヘッダクリック：昇順 → 降順 → 解除（ドラッグで列範囲選択、<kbd>Shift</kbd>+クリックで列範囲拡張）</li>
+      <li>右クリック：コンテキストメニュー（行追加・並び替えなど）</li>
+    </ul>
+    <h2>Excel との互換</h2>
+    <ul>
+      <li>Excel で範囲コピー → <kbd>Ctrl</kbd>+<kbd>V</kbd> でセル展開</li>
+      <li>本グリッド範囲 <kbd>Ctrl</kbd>+<kbd>C</kbd> → Excel で書式付き貼付</li>
+    </ul>
+  </div>
+</div>
+
+<script type="module">
+import { CanvasSheet } from '../src/CanvasSheet.js';
+
+const NAMES = ['田中','佐藤','鈴木','高橋','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田','松本','井上','木村','林','清水','森','池田','橋本'];
+const PRODUCTS = ['SE100','SE100S','SE180','SE180S','SE30','SE30S','SE50','SE50S','WC-ALL','WS-100','WS-150','WS-200'];
+const CITIES = ['東京','大阪','名古屋','福岡','札幌','横浜','京都','神戸','広島','仙台'];
+
+function genData(n = 200) {
+  const data = [];
+  for (let i = 0; i < n; i++) {
+    data.push({
+      id: i + 1,
+      name: NAMES[i % NAMES.length] + ' ' + (Math.floor(i/NAMES.length)+1),
+      product: PRODUCTS[Math.floor(Math.random()*PRODUCTS.length)],
+      qty: Math.floor(Math.random()*50)+1,
+      unitPrice: Math.floor(Math.random()*50000)+1000,
+      city: CITIES[Math.floor(Math.random()*CITIES.length)],
+      date: new Date(2026, 0, 1 + Math.floor(Math.random()*150)),
+      memo: '',
+    });
+  }
+  return data;
+}
+
+const columns = [
+  { field: 'id',        header: 'ID',     width: 60,  type: 'number', align: 'right' },
+  { field: 'name',      header: '担当者', width: 120 },
+  { field: 'product',   header: '機種',   width: 100 },
+  { field: 'qty',       header: '数量',   width: 80,  type: 'number', align: 'right' },
+  { field: 'unitPrice', header: '単価',   width: 110, type: 'currency', align: 'right' },
+  { field: 'city',      header: '都市',   width: 100 },
+  { field: 'date',      header: '日付',   width: 110, type: 'date' },
+  { field: 'memo',      header: 'メモ',   width: 240 },
+];
+
+const sheet = new CanvasSheet('#grid', { columns, data: genData(500) });
+
+const themeSel = document.getElementById('theme');
+const hdr = document.getElementById('hdr');
+const panel = document.getElementById('panel');
+themeSel.addEventListener('change', () => {
+  sheet.setTheme(themeSel.value);
+  hdr.classList.toggle('excel', themeSel.value === 'excel');
+  panel.classList.toggle('excel', themeSel.value === 'excel');
+});
+
+document.getElementById('addRow').addEventListener('click', () => {
+  sheet.insertRow();
+  sheet.focus();
+});
+document.getElementById('regen').addEventListener('click', () => {
+  sheet.setData(genData(500));
+});
+
+window.sheet = sheet;
+</script>
+</body>
+</html>

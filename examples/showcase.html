@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<title>CanvasSheet — 受発注管理デモ</title>
+<link rel="stylesheet" href="../src/styles.css" />
+<style>
+  :root {
+    --brand: #2173c7;
+    --brand-dark: #185a9c;
+    --brand-soft: #eaf2fb;
+    --ink: #1a1f2c;
+    --ink-soft: #4b5566;
+    --ink-mute: #8b94a3;
+    --line: #dde2ea;
+    --line-soft: #eef1f6;
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --shadow: 0 1px 2px rgba(20,30,50,0.04), 0 4px 16px rgba(20,30,50,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "Yu Gothic UI", "Meiryo", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+  }
+
+  /* ===== Top bar ===== */
+  header.topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand .logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 6px rgba(33,115,199,0.35);
+  }
+  .brand .logo svg { display: block; }
+  .brand .title {
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .brand .subtitle {
+    color: var(--ink-mute);
+    font-size: 12px;
+    margin-left: 8px;
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+  }
+  .topbar .spacer { flex: 1; }
+  .topbar .field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-soft);
+    font-size: 12px;
+  }
+  .topbar select {
+    font: inherit;
+    font-size: 12px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .btn {
+    font: inherit;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .btn:hover { background: var(--line-soft); }
+  .btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(33,115,199,0.25);
+  }
+  .btn.primary:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+  .btn.primary[disabled] {
+    background: #b9c6d6;
+    border-color: #b9c6d6;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  /* ===== Layout ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    padding: 16px;
+    height: calc(100vh - 56px);
+  }
+  aside.side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-mute);
+    font-weight: 700;
+  }
+  .stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .stat .num {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--brand);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .label { font-size: 12px; color: var(--ink-soft); }
+  .stat.dirty .num { color: #d9803a; }
+  .stat.clean .num { color: #2f9e60; }
+
+  .feat-list { list-style: none; margin: 0; padding: 0; }
+  .feat-list li {
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line-soft);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+  .feat-list li:last-child { border-bottom: 0; }
+  .feat-list .tick {
+    color: var(--brand);
+    flex-shrink: 0;
+    font-weight: 700;
+    margin-top: 1px;
+  }
+  kbd {
+    background: #f3f5f9;
+    border: 1px solid #c8d0dc;
+    border-bottom-width: 2px;
+    padding: 0 5px;
+    border-radius: 3px;
+    font: 11px Consolas, monospace;
+    color: var(--ink);
+  }
+
+  /* ===== Main grid card ===== */
+  .main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .grid-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .grid-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #fbfcfe 0%, #ffffff 100%);
+  }
+  .grid-toolbar .crumb {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .grid-toolbar .meta {
+    color: var(--ink-mute);
+    font-size: 12px;
+  }
+  .grid-toolbar .spacer { flex: 1; }
+  .legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .legend .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .legend .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .grid-host {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  #grid { position: absolute; inset: 0; }
+
+  /* Theme overrides for header in Excel theme */
+  body.theme-excel .brand .logo {
+    background: linear-gradient(135deg, #217346 0%, #155731 100%);
+    box-shadow: 0 2px 6px rgba(33,115,70,0.35);
+  }
+  body.theme-excel .btn.primary {
+    background: #217346;
+    border-color: #217346;
+  }
+  body.theme-excel .btn.primary:hover { background: #155731; border-color: #155731; }
+  body.theme-excel .stat .num { color: #217346; }
+  body.theme-excel .feat-list .tick { color: #217346; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <rect x="1.5" y="1.5" width="13" height="13" rx="2" stroke="#ffffff" stroke-width="1.5"/>
+        <line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#ffffff" stroke-width="1.2"/>
+        <line x1="5.5" y1="5.5" x2="5.5" y2="14.5" stroke="#ffffff" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <div>
+      <span class="title">CanvasSheet</span>
+      <span class="subtitle">受発注管理デモ</span>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="field">
+    <label for="theme">テーマ</label>
+    <select id="theme">
+      <option value="spreadjs">SpreadJS 風</option>
+      <option value="excel">Excel 365 風</option>
+    </select>
+  </div>
+  <div class="field">保存:
+    <select id="saveMode">
+      <option value="delta" selected>delta（変更分のみ）</option>
+      <option value="full">full（全件）</option>
+    </select>
+  </div>
+  <button class="btn" id="regen">サンプル再生成</button>
+  <button class="btn primary" id="save" disabled>保存</button>
+</header>
+
+<div class="layout">
+
+  <aside class="side">
+    <div class="card">
+      <h2>変更状況</h2>
+      <div class="stat clean" id="dirtyStat">
+        <span class="num" id="dirtyCount">0</span>
+        <span class="label">件 未保存</span>
+      </div>
+      <div style="margin-top:10px; color:var(--ink-mute); font-size:11px; line-height:1.5">
+        セルを編集すると変更件数がリアルタイムで集計されます。「保存」で <code style="font-size:11px">getChanges()</code> を呼び出します。
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>データ件数</h2>
+      <div class="stat">
+        <span class="num" id="rowCount">0</span>
+        <span class="label">行</span>
+      </div>
+    </div>
+
+    <div class="card" style="flex:1; min-height:0; overflow:auto;">
+      <h2>主要機能</h2>
+      <ul class="feat-list">
+        <li><span class="tick">+</span><span>条件付き書式（数量・金額・ステータス・納期）</span></li>
+        <li><span class="tick">+</span><span>仮想スクロールによる500行の高速表示</span></li>
+        <li><span class="tick">+</span><span>クリップボード相互運用（Excel ⇄ CanvasSheet）</span></li>
+        <li><span class="tick">+</span><span>列ソート / 列幅リサイズ / オートフィル</span></li>
+        <li><span class="tick">+</span><span>Undo / Redo（<kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Y</kbd>）</span></li>
+        <li><span class="tick">+</span><span>変更追跡（modified / inserted / deleted）</span></li>
+        <li><span class="tick">+</span><span>テーマ切替（SpreadJS / Excel）</span></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="grid-card">
+      <div class="grid-toolbar">
+        <span class="crumb">注文一覧</span>
+        <span class="meta">2026 年度</span>
+        <div class="spacer"></div>
+        <div class="legend">
+          <span class="chip"><span class="swatch" style="background:#e4e7ec"></span>見積中</span>
+          <span class="chip"><span class="swatch" style="background:#dbeafe"></span>受注</span>
+          <span class="chip"><span class="swatch" style="background:#fef3c7"></span>出荷準備</span>
+          <span class="chip"><span class="swatch" style="background:#cffafe"></span>出荷済</span>
+          <span class="chip"><span class="swatch" style="background:#dcfce7"></span>完了</span>
+          <span class="chip"><span class="swatch" style="background:#fee2e2"></span>キャンセル</span>
+        </div>
+      </div>
+      <div class="grid-host"><div id="grid"></div></div>
+    </div>
+  </main>
+
+</div>
+
+<script type="module">
+import { CanvasSheet } from '../src/CanvasSheet.js';
+
+// ===== Sample data =====
+const STAFF = ['田中 健司','佐藤 美咲','鈴木 大輔','高橋 結衣','伊藤 拓海','渡辺 葵','山本 蒼空','中村 莉子','小林 樹','加藤 杏'];
+const CUSTOMERS = [
+  '株式会社オーシャン物産','東洋電子工業 株式会社','北斗テクノロジー','グリーンライン商事','メリディアン化工',
+  '日本産業機械 株式会社','クラフトワークス','明星精密 株式会社','千代田システム','フロンティアロジ',
+  'ユニバーサル部品','ヴェルデ商会','旭川マシナリー','ヤマト電装','プラズマテック工業',
+];
+const PRODUCTS = ['SE-100 標準ユニット','SE-180 高負荷型','SE-50 コンパクト','WC-ALL 配線セット','WS-200 ワイヤハーネス','PCB-12A 基板','MC-7 モーターアセンブリ','CT-3 制御カード','HB-15 ハウジング','TR-9 トランスフォーマ'];
+const STATUSES = ['見積中','受注','出荷準備','出荷済','完了','キャンセル'];
+const MEMOS = [
+  '', '', '', '', '', '',
+  '客先要望により納期前倒し',
+  '在庫引当済み',
+  '与信確認待ち',
+  '分納希望',
+  '海外発送・通関要',
+  '色違い指定あり',
+];
+
+function pad5(n) { return String(n).padStart(5, '0'); }
+
+function genData(n = 500) {
+  const today = new Date(2026, 4, 26); // 2026-05-26
+  const data = [];
+  // seeded-ish pseudo random for stable look (but Math.random is fine for demo)
+  for (let i = 0; i < n; i++) {
+    const qty = Math.random() < 0.18
+      ? 1 + Math.floor(Math.random() * 5)        // small
+      : Math.random() < 0.7
+        ? 6 + Math.floor(Math.random() * 15)     // mid
+        : 21 + Math.floor(Math.random() * 60);   // large
+    const unitPrice = 1200 + Math.floor(Math.random() * 49000);
+    const amount = qty * unitPrice;
+    const status = STATUSES[Math.floor(Math.random() * STATUSES.length)];
+
+    // order date: within last 60 days
+    const orderOffset = Math.floor(Math.random() * 60);
+    const orderDate = new Date(today);
+    orderDate.setDate(orderDate.getDate() - orderOffset);
+
+    // due date: orderDate + 5..45 days (some past, some future)
+    const dueOffset = -20 + Math.floor(Math.random() * 60);
+    const dueDate = new Date(orderDate);
+    dueDate.setDate(dueDate.getDate() + 5 + dueOffset);
+
+    data.push({
+      orderNo: 'ORD-' + pad5(i + 1),
+      staff: STAFF[Math.floor(Math.random() * STAFF.length)],
+      customer: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)],
+      product: PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)],
+      qty,
+      unitPrice,
+      amount,
+      status,
+      orderDate,
+      dueDate,
+      memo: MEMOS[Math.floor(Math.random() * MEMOS.length)],
+    });
+  }
+  return data;
+}
+
+// ===== Conditional formatting helpers =====
+const TODAY = new Date(2026, 4, 26);
+TODAY.setHours(0, 0, 0, 0);
+
+const STATUS_STYLE = {
+  '見積中':   { bg: '#e4e7ec', color: '#4b5566' },
+  '受注':     { bg: '#dbeafe', color: '#1e40af' },
+  '出荷準備': { bg: '#fef3c7', color: '#92400e' },
+  '出荷済':   { bg: '#cffafe', color: '#155e75' },
+  '完了':     { bg: '#dcfce7', color: '#166534' },
+  'キャンセル': { bg: '#fee2e2', color: '#991b1b', italic: true },
+};
+
+function qtyStyle(value) {
+  if (typeof value !== 'number') return null;
+  if (value <= 5) return { bg: '#fdecec', color: '#b3261e' };
+  if (value >= 21) return { bg: '#e8f5ec', color: '#1b6f3a' };
+  return null;
+}
+
+function amountStyle(value) {
+  if (typeof value !== 'number') return null;
+  if (value >= 100000) return { bold: true };
+  return null;
+}
+
+function statusStyle(value) {
+  return STATUS_STYLE[value] || null;
+}
+
+function dueDateStyle(value, row) {
+  if (!(value instanceof Date)) return null;
+  if (row && (row.status === '完了' || row.status === 'キャンセル')) return null;
+  const d = new Date(value);
+  d.setHours(0, 0, 0, 0);
+  if (d.getTime() < TODAY.getTime()) {
+    return { color: '#c0241a', bold: true };
+  }
+  return null;
+}
+
+function memoStyle(value) {
+  if (value == null || value === '') {
+    return {
+      italic: true,
+      color: '#9aa3b2',
+      placeholder: '(未記入)',
+    };
+  }
+  return null;
+}
+
+// ===== Columns =====
+const columns = [
+  { field: 'orderNo',   header: '注文番号', width: 110, align: 'left' },
+  { field: 'staff',     header: '担当者',   width: 110 },
+  { field: 'customer',  header: '顧客名',   width: 200 },
+  { field: 'product',   header: '商品',     width: 180 },
+  {
+    field: 'qty', header: '数量', width: 70, type: 'number', align: 'right',
+    cellStyle: (v) => qtyStyle(v),
+  },
+  {
+    field: 'unitPrice', header: '単価 (円)', width: 100, type: 'currency', align: 'right',
+  },
+  {
+    field: 'amount', header: '金額 (円)', width: 120, type: 'currency', align: 'right',
+    cellStyle: (v) => amountStyle(v),
+  },
+  {
+    field: 'status', header: 'ステータス', width: 100, align: 'center',
+    cellStyle: (v) => statusStyle(v),
+  },
+  {
+    field: 'orderDate', header: '注文日', width: 100, type: 'date', align: 'center',
+  },
+  {
+    field: 'dueDate', header: '納期', width: 100, type: 'date', align: 'center',
+    cellStyle: (v, row) => dueDateStyle(v, row),
+  },
+  {
+    field: 'memo', header: 'メモ', width: 220,
+    cellStyle: (v) => memoStyle(v),
+    format: (v) => (v == null || v === '') ? '(未記入)' : String(v),
+  },
+];
+
+// ===== Mount =====
+const sheet = new CanvasSheet('#grid', {
+  columns,
+  data: genData(500),
+  theme: 'spreadjs',
+  onChange: () => updateDirty(),
+  saveMode: 'delta',
+  onSave: async (payload) => {
+    // Simulate a network round-trip
+    await new Promise(r => setTimeout(r, 250));
+    if (payload.mode === 'delta') {
+      const c = payload.changes;
+      alert(
+        '保存しました (delta)\n\n' +
+        '  変更: ' + c.modified.length + ' 件\n' +
+        '  追加: ' + c.inserted.length + ' 件\n' +
+        '  削除: ' + c.deleted.length + ' 件'
+      );
+    } else {
+      alert('保存しました (full)\n\n  全件: ' + payload.data.length + ' 件');
+    }
+  },
+});
+
+// ===== UI wiring =====
+const themeSel = document.getElementById('theme');
+const saveBtn = document.getElementById('save');
+const dirtyCountEl = document.getElementById('dirtyCount');
+const dirtyStatEl = document.getElementById('dirtyStat');
+const rowCountEl = document.getElementById('rowCount');
+
+themeSel.addEventListener('change', () => {
+  sheet.setTheme(themeSel.value);
+  document.body.classList.toggle('theme-excel', themeSel.value === 'excel');
+});
+
+document.getElementById('regen').addEventListener('click', () => {
+  sheet.setData(genData(500));
+  updateDirty();
+  updateRowCount();
+});
+
+saveBtn.addEventListener('click', async () => {
+  const mode = document.getElementById('saveMode')?.value || 'delta';
+  saveBtn.disabled = true;
+  try {
+    const result = await sheet.save({ mode });
+    if (result === null) alert('変更はありません');
+  } catch (e) {
+    alert('保存失敗: ' + e.message);
+  }
+  updateDirty();
+});
+
+function updateDirty() {
+  let count = 0;
+  if (typeof sheet.getChanges === 'function') {
+    try {
+      const ch = sheet.getChanges();
+      count = (ch?.modified?.length ?? 0) + (ch?.inserted?.length ?? 0) + (ch?.deleted?.length ?? 0);
+    } catch { count = 0; }
+  }
+  dirtyCountEl.textContent = count;
+  dirtyStatEl.classList.toggle('clean', count === 0);
+  dirtyStatEl.classList.toggle('dirty', count > 0);
+  saveBtn.disabled = count === 0;
+  updateRowCount();
+}
+
+function updateRowCount() {
+  rowCountEl.textContent = sheet.rowCount();
+}
+
+updateDirty();
+updateRowCount();
+
+window.sheet = sheet;
+</script>
+</body>
+</html>

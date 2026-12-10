@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">フィルタ パイプライン</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">3 モード × filter→sort の順序 × ドロップダウン構成</text>
+
+  <!-- 3 modes -->
+  <rect x="40" y="80" width="820" height="100" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="60" y="105" font-size="13" font-weight="600" fill="#5f6368">filtering モード</text>
+
+  <rect x="60" y="120" width="240" height="50" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="180" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#5f6368">'off'</text>
+  <text x="180" y="158" text-anchor="middle" font-size="11" fill="#5f6368">UI 非表示 / API 無効</text>
+
+  <rect x="320" y="120" width="240" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="440" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#1a73e8">'api'</text>
+  <text x="440" y="158" text-anchor="middle" font-size="11" fill="#5f6368">UI 非表示 / API のみ有効</text>
+
+  <rect x="580" y="120" width="260" height="50" rx="6" fill="#1a73e8"/>
+  <text x="710" y="140" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">'on'</text>
+  <text x="710" y="158" text-anchor="middle" font-size="11" fill="#fff">フィルタ行 UI 表示 + API 有効</text>
+
+  <!-- filter then sort -->
+  <text x="40" y="215" font-size="13" font-weight="600" fill="#202124">行順の計算 (filter → sort の順)</text>
+
+  <rect x="40" y="230" width="160" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="120" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#1a73e8">_data (全行)</text>
+  <text x="120" y="268" text-anchor="middle" font-size="11" fill="#5f6368">挿入順</text>
+
+  <rect x="230" y="230" width="160" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="310" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">filter 適用</text>
+  <text x="310" y="268" text-anchor="middle" font-size="11" fill="#5f6368">値リスト + 述語</text>
+
+  <rect x="420" y="230" width="160" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="500" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">sort 適用</text>
+  <text x="500" y="268" text-anchor="middle" font-size="11" fill="#5f6368">列比較関数</text>
+
+  <rect x="610" y="230" width="200" height="50" rx="6" fill="#1a73e8"/>
+  <text x="710" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">_rowOrder (表示順)</text>
+  <text x="710" y="268" text-anchor="middle" font-size="11" fill="#fff">drawBody に渡す</text>
+
+  <line x1="200" y1="255" x2="228" y2="255" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="390" y1="255" x2="418" y2="255" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="580" y1="255" x2="608" y2="255" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <text x="310" y="298" text-anchor="middle" font-size="10" fill="#5f6368">表示対象を絞る</text>
+  <text x="500" y="298" text-anchor="middle" font-size="10" fill="#5f6368">残った行のみ並び替え</text>
+
+  <!-- Dropdown UI -->
+  <rect x="40" y="320" width="380" height="240" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="60" y="345" font-size="13" font-weight="600" fill="#1a73e8">フィルタドロップダウン構成</text>
+
+  <!-- mock dropdown -->
+  <rect x="60" y="360" width="340" height="36" rx="4" fill="#fafbfc" stroke="#5f6368" stroke-width="1"/>
+  <text x="75" y="383" font-size="11" fill="#5f6368">[検索] 値を入力して絞り込み</text>
+
+  <rect x="60" y="402" width="340" height="26" rx="4" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1"/>
+  <text x="75" y="420" font-size="11" font-weight="600" fill="#202124">[x] すべて</text>
+
+  <rect x="60" y="430" width="340" height="22" fill="#fff" stroke="#e0e0e0"/>
+  <text x="75" y="446" font-size="11" fill="#202124">[x] 受注</text>
+
+  <rect x="60" y="452" width="340" height="22" fill="#fff" stroke="#e0e0e0"/>
+  <text x="75" y="468" font-size="11" fill="#202124">[x] 出荷準備</text>
+
+  <rect x="60" y="474" width="340" height="22" fill="#fff" stroke="#e0e0e0"/>
+  <text x="75" y="490" font-size="11" fill="#202124">[ ] 完了</text>
+
+  <rect x="60" y="496" width="340" height="22" fill="#fff" stroke="#e0e0e0"/>
+  <text x="75" y="512" font-size="11" fill="#202124">[ ] キャンセル</text>
+
+  <rect x="220" y="525" width="80" height="28" rx="4" fill="#1a73e8"/>
+  <text x="260" y="544" text-anchor="middle" font-size="11" fill="#fff" font-weight="600">OK</text>
+  <rect x="310" y="525" width="80" height="28" rx="4" fill="#fff" stroke="#5f6368"/>
+  <text x="350" y="544" text-anchor="middle" font-size="11" fill="#5f6368" font-weight="600">キャンセル</text>
+
+  <!-- right: API methods -->
+  <rect x="460" y="320" width="400" height="240" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="480" y="345" font-size="13" font-weight="600" fill="#5f6368">プログラム API</text>
+
+  <text x="480" y="370" font-size="11" font-family="Consolas, monospace" fill="#202124">setFilterValues(field, Set)</text>
+  <text x="480" y="386" font-size="10" fill="#5f6368">許可値のリストでフィルタ</text>
+
+  <text x="480" y="408" font-size="11" font-family="Consolas, monospace" fill="#202124">setFilter(field, predicate)</text>
+  <text x="480" y="424" font-size="10" fill="#5f6368">(value, row) =&gt; boolean</text>
+
+  <text x="480" y="446" font-size="11" font-family="Consolas, monospace" fill="#202124">clearFilter(field) / clearAllFilters()</text>
+  <text x="480" y="462" font-size="10" fill="#5f6368">指定列 / 全列の解除</text>
+
+  <text x="480" y="484" font-size="11" font-family="Consolas, monospace" fill="#202124">getFilterStats()</text>
+  <text x="480" y="500" font-size="10" fill="#5f6368">{ total, visible, filtered }</text>
+
+  <text x="480" y="522" font-size="11" font-family="Consolas, monospace" fill="#202124">getUniqueValues(field)</text>
+  <text x="480" y="538" font-size="10" fill="#5f6368">列のユニーク値リスト (キャッシュあり)</text>
+
+  <text x="480" y="555" font-size="10" fill="#5f6368">'api' モードでは UI を経ずプログラムからのみ制御。</text>
+</svg>

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">データフロー</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">入力データから描画まで／変更追跡のライフサイクル</text>
+
+  <!-- main flow -->
+  <rect x="40" y="100" width="140" height="60" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="110" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#1a73e8">options.data</text>
+  <text x="110" y="146" text-anchor="middle" font-size="11" fill="#5f6368">setData(data)</text>
+
+  <rect x="220" y="100" width="140" height="60" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="290" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#202124">_data</text>
+  <text x="290" y="146" text-anchor="middle" font-size="11" fill="#5f6368">挿入順・不変参照</text>
+
+  <rect x="400" y="100" width="120" height="60" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="460" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#202124">filter</text>
+  <text x="460" y="146" text-anchor="middle" font-size="11" fill="#5f6368">値リスト/述語</text>
+
+  <rect x="560" y="100" width="120" height="60" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="620" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#202124">sort</text>
+  <text x="620" y="146" text-anchor="middle" font-size="11" fill="#5f6368">列ヘッダクリック</text>
+
+  <rect x="720" y="100" width="140" height="60" rx="6" fill="#1a73e8"/>
+  <text x="790" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">_rowOrder</text>
+  <text x="790" y="146" text-anchor="middle" font-size="11" fill="#fff">表示行のインデックス</text>
+
+  <line x1="180" y1="130" x2="218" y2="130" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="360" y1="130" x2="398" y2="130" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="520" y1="130" x2="558" y2="130" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="680" y1="130" x2="718" y2="130" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="350" y="200" width="200" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="450" y="231" text-anchor="middle" font-size="13" font-weight="600" fill="#1a73e8">render() → drawBody</text>
+
+  <line x1="790" y1="160" x2="540" y2="200" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Change tracking lifecycle -->
+  <line x1="40" y1="295" x2="860" y2="295" stroke="#e8f0fe" stroke-width="2"/>
+  <text x="40" y="285" font-size="13" font-weight="600" fill="#5f6368">変更追跡のライフサイクル</text>
+
+  <rect x="40" y="320" width="150" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="115" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">編集 / 行追加 / 削除</text>
+  <text x="115" y="358" text-anchor="middle" font-size="11" fill="#5f6368">rowState を更新</text>
+
+  <rect x="220" y="320" width="170" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="305" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">_rowState / deletedRows</text>
+  <text x="305" y="358" text-anchor="middle" font-size="11" fill="#5f6368">modified/inserted/deleted</text>
+
+  <rect x="420" y="320" width="170" height="50" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="505" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#1a73e8">getChanges()</text>
+  <text x="505" y="358" text-anchor="middle" font-size="11" fill="#5f6368">差分の取り出し</text>
+
+  <rect x="620" y="320" width="120" height="50" rx="6" fill="#1a73e8"/>
+  <text x="680" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">onSave</text>
+  <text x="680" y="358" text-anchor="middle" font-size="11" fill="#fff">payload を保存</text>
+
+  <rect x="770" y="320" width="90" height="50" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="815" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">markClean</text>
+  <text x="815" y="358" text-anchor="middle" font-size="11" fill="#5f6368">追跡リセット</text>
+
+  <line x1="190" y1="345" x2="218" y2="345" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="390" y1="345" x2="418" y2="345" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="590" y1="345" x2="618" y2="345" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="740" y1="345" x2="768" y2="345" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <path d="M815 370 L815 410 L115 410 L115 370" stroke="#5f6368" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#arrGray)"/>
+  <text x="450" y="430" text-anchor="middle" font-size="11" fill="#5f6368">save 成功時 → markClean で rowState をクリアし、再び編集追跡が始まる</text>
+
+  <!-- legend -->
+  <rect x="40" y="450" width="14" height="14" fill="#1a73e8"/>
+  <text x="60" y="462" font-size="11" fill="#5f6368">主経路</text>
+  <rect x="120" y="450" width="14" height="14" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="140" y="462" font-size="11" fill="#5f6368">入出力境界</text>
+  <line x1="220" y1="457" x2="260" y2="457" stroke="#5f6368" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="265" y="462" font-size="11" fill="#5f6368">完了後のリセット</text>
+</svg>

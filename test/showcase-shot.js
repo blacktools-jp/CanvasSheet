@@ -1,0 +1,13 @@
+import puppeteer from 'puppeteer';
+const browser = await puppeteer.launch({ headless: 'new', args: ['--no-sandbox'] });
+const page = await browser.newPage();
+await page.setViewport({ width: 1600, height: 1000, deviceScaleFactor: 2 });
+page.on('pageerror', err => console.log('ERR:', err.message));
+await page.goto('http://localhost:8765/examples/showcase.html', { waitUntil: 'networkidle0' });
+await new Promise(r => setTimeout(r, 800));
+await page.screenshot({ path: 'test/showcase.png' });
+await page.select('select', 'excel');
+await new Promise(r => setTimeout(r, 400));
+await page.screenshot({ path: 'test/showcase-excel.png' });
+await browser.close();
+console.log('done');

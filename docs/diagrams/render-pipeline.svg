@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" font-family="-apple-system, BlinkMacSystemFont, 'Yu Gothic UI', sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1a73e8"/>
+    </marker>
+    <marker id="arrGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5f6368"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="32" text-anchor="middle" font-size="18" font-weight="600" fill="#202124">描画パイプライン</text>
+  <text x="450" y="52" text-anchor="middle" font-size="12" fill="#5f6368">scheduleRender → RAF → 部品ごとに描画 (差分bitBlt あり)</text>
+
+  <!-- scheduleRender -->
+  <rect x="40" y="90" width="170" height="56" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="125" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#1a73e8">scheduleRender()</text>
+  <text x="125" y="134" text-anchor="middle" font-size="11" fill="#5f6368">入力イベントから呼ばれる</text>
+
+  <rect x="260" y="90" width="170" height="56" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="345" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#202124">requestAnimationFrame</text>
+  <text x="345" y="134" text-anchor="middle" font-size="11" fill="#5f6368">1 フレームに 1 度だけ</text>
+
+  <rect x="480" y="90" width="170" height="56" rx="6" fill="#1a73e8"/>
+  <text x="565" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">render()</text>
+  <text x="565" y="134" text-anchor="middle" font-size="11" fill="#fff">差分判定と部品描画</text>
+
+  <line x1="210" y1="118" x2="258" y2="118" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="430" y1="118" x2="478" y2="118" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- bitBlt diff branch -->
+  <rect x="680" y="80" width="200" height="180" rx="6" fill="#fafbfc" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="780" y="103" text-anchor="middle" font-size="13" font-weight="600" fill="#5f6368">差分判定</text>
+
+  <polygon points="780,118 870,160 780,202 690,160" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="780" y="156" text-anchor="middle" font-size="11" fill="#202124">スクロールのみ?</text>
+  <text x="780" y="172" text-anchor="middle" font-size="11" fill="#202124">構造未変更?</text>
+
+  <text x="695" y="225" font-size="11" fill="#1a73e8" font-weight="600">YES → bitBlt</text>
+  <text x="695" y="241" font-size="10" fill="#5f6368">既存ピクセルをコピー</text>
+  <text x="695" y="254" font-size="10" fill="#5f6368">差分の帯だけ再描画</text>
+
+  <line x1="650" y1="118" x2="688" y2="160" stroke="#1a73e8" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Draw parts -->
+  <rect x="40" y="200" width="600" height="320" rx="6" fill="#e8f0fe" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="60" y="225" font-size="13" font-weight="600" fill="#1a73e8">render() の内訳</text>
+
+  <rect x="60" y="240" width="170" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="145" y="262" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawBody</text>
+  <text x="145" y="280" text-anchor="middle" font-size="11" fill="#5f6368">セル本体 (値・書式)</text>
+
+  <rect x="245" y="240" width="170" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="330" y="262" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawSelection</text>
+  <text x="330" y="280" text-anchor="middle" font-size="11" fill="#5f6368">塗り + 太枠 + ハンドル</text>
+
+  <rect x="430" y="240" width="190" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="525" y="262" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawRowHeader</text>
+  <text x="525" y="280" text-anchor="middle" font-size="11" fill="#5f6368">行番号 (sticky 左)</text>
+
+  <rect x="60" y="310" width="170" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="145" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawFilterRow</text>
+  <text x="145" y="350" text-anchor="middle" font-size="11" fill="#5f6368">filtering=on 時のみ</text>
+
+  <rect x="245" y="310" width="170" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="330" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawColHeader</text>
+  <text x="330" y="350" text-anchor="middle" font-size="11" fill="#5f6368">列名 + ソートアイコン</text>
+
+  <rect x="430" y="310" width="190" height="54" rx="6" fill="#fff" stroke="#1a73e8" stroke-width="1.5"/>
+  <text x="525" y="332" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">drawCorner</text>
+  <text x="525" y="350" text-anchor="middle" font-size="11" fill="#5f6368">左上の全選択ボタン</text>
+
+  <rect x="60" y="385" width="560" height="120" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="80" y="408" font-size="12" font-weight="600" fill="#202124">描画順 (重ね順)</text>
+  <text x="80" y="430" font-size="11" fill="#5f6368">1. drawBody → 2. drawSelection → 3. drawRowHeader → 4. drawFilterRow</text>
+  <text x="80" y="450" font-size="11" fill="#5f6368">5. drawColHeader → 6. drawCorner</text>
+  <text x="80" y="478" font-size="11" fill="#5f6368">sticky 領域 (行ヘッダ・列ヘッダ・コーナー) は本体スクロールに関わらず</text>
+  <text x="80" y="494" font-size="11" fill="#5f6368">常に最後に上書きすることで、本体スクロールでも崩れない。</text>
+
+  <!-- legend -->
+  <text x="680" y="295" font-size="11" fill="#5f6368">NO → full redraw</text>
+  <text x="680" y="313" font-size="10" fill="#5f6368">スタイル・データ変更時</text>
+  <text x="680" y="330" font-size="10" fill="#5f6368">サイズ変更時</text>
+
+  <rect x="680" y="385" width="200" height="120" rx="6" fill="#fff" stroke="#5f6368" stroke-width="1.5"/>
+  <text x="780" y="408" text-anchor="middle" font-size="12" font-weight="600" fill="#202124">凡例</text>
+  <rect x="700" y="420" width="14" height="14" fill="#1a73e8"/>
+  <text x="722" y="432" font-size="11" fill="#5f6368">主要ステップ</text>
+  <rect x="700" y="440" width="14" height="14" fill="#fff" stroke="#1a73e8"/>
+  <text x="722" y="452" font-size="11" fill="#5f6368">下位描画関数</text>
+  <rect x="700" y="460" width="14" height="14" fill="#e8f0fe" stroke="#1a73e8"/>
+  <text x="722" y="472" font-size="11" fill="#5f6368">入力・分岐</text>
+</svg>
