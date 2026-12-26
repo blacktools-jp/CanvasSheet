@@ -16,7 +16,8 @@ Canvasで描画する、依存パッケージなしのスプレッドシート�
 - 単一・複合主キー、重複検証
 - 列・行・セル単位の `hidden` / `read` / `write` 制御（認証やサーバー側の認可は行いません。保存時はサーバー側でも必ず認可を検証してください）
 - Undo / Redo、CSV・TSV出力
-- CSS変数によるテーマ。Modern Light / Modern Dark / SpreadJS風 / Excel風 / Google Sheets風のテーマを同梱
+- レイアウト計算・書式・フィルタ／ソート・一括編集の最適化により、大量データでも描画と操作が重くなりにくい
+- CSS変数によるテーマ。Modern Light / Modern Dark / クラシック / オフィス / Web のテーマを同梱
 
 ## 使い方
 
@@ -52,6 +53,7 @@ node serve.js
 ## ドキュメントとデモ
 
 - [docs/developer.md](docs/developer.md) — APIリファレンス（options / メソッド / 列定義）
+- [docs/DIST.md](docs/DIST.md) — 配布パッケージの構成とアップデート時の注意
 - [docs/permissions.md](docs/permissions.md) — 表示・編集権限の制御
 - [docs/user.html](docs/user.html) — 操作ガイドとショートカット
 - `examples/` — 基本デモ、受発注管理風ダッシュボード、iframe組み込み例など
@@ -67,3 +69,5 @@ node serve.js
 ## Blacktools
 
 作った道具の配布と紹介は [black-tool.net](https://black-tool.net/) にまとめています。過去に作ったものも、今の環境に合わせて順次更新していく予定です。
+
+問い合わせは [X の DM](https://x.com/switch_mk) へお願いします。

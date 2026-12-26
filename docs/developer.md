@@ -144,7 +144,7 @@ new CanvasSheet(container, options)
 | `rowId` | `string \| ((row, viewRowIndex, dataIndex) => string)` | `null` | 行権限で使用する ID。フィールド名または resolver 関数を指定します。未指定時は単一の `primaryKey` 値を使用します。 |
 | `permissions` | `PermissionConfig` | `null` | 初期権限。`hidden` / `read` / `write` を列・行・セルへ適用します。指定時に権限制御が有効になります。 |
 | `onBeforeEdit` | `(cellInfo) => boolean` | `null` | 編集開始直前の最終判定。`false` または例外で編集を拒否します。 |
-| `appendEmptyRow` | `boolean` | `true` | 末尾に常に空の追記用行を表示する（Google Sheets ライク）。 |
+| `appendEmptyRow` | `boolean` | `true` | 末尾に常に空の追記用行を表示する（一般的な表計算ソフトと同様）。 |
 | `chunkThreshold` | `number` | `5000` | この件数（セル数）を超える貼り付け/更新を分割実行する閾値。`0` で無効化。 |
 | `showProgressOverlay` | `boolean` | `true` | チャンク実行中にプログレスオーバーレイを表示するか。 |
 | `onProgress` | `(state) => void` | `null` | チャンク進捗のコールバック。`state = { done, total, label }`。 |

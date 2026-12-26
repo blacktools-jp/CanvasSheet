@@ -270,20 +270,38 @@ export const filterSortMixin = {
     for (let i = 0; i < n; i++) order[i] = i;
     let view = order;
     if (hasFilter) {
-      view = order.filter(i => this._rowPassesFilters(this._data[i]));
+      const compiledFilters = this._compileFilters();
+      view = order.filter(i => this._rowPassesCompiledFilters(this._data[i], compiledFilters));
     }
     if (hasSort) {
-      const keys = this._sort.map(s => ({
-        field: this._columns[s.col].field,
-        mul: s.dir === 'asc' ? 1 : -1,
-      }));
-      view.sort((a, b) => {
-        for (const k of keys) {
-          const cmp = this._compareValues(this._data[a][k.field], this._data[b][k.field]);
-          if (cmp !== 0) return cmp * k.mul;
+      const keyCount = this._sort.length;
+      const keyVals = new Array(keyCount);
+      const keyMuls = new Array(keyCount);
+      const vLen = view.length;
+      for (let k = 0; k < keyCount; k++) {
+        const s = this._sort[k];
+        const field = this._columns[s.col].field;
+        const vals = new Array(n);
+        for (let idx = 0; idx < vLen; idx++) {
+          const di = view[idx];
+          vals[di] = this._data[di][field];
         }
-        return 0;
-      });
+        keyVals[k] = vals;
+        keyMuls[k] = s.dir === 'asc' ? 1 : -1;
+      }
+      if (keyCount === 1) {
+        const kv = keyVals[0];
+        const mul = keyMuls[0];
+        view.sort((a, b) => this._compareValues(kv[a], kv[b]) * mul);
+      } else {
+        view.sort((a, b) => {
+          for (let k = 0; k < keyCount; k++) {
+            const cmp = this._compareValues(keyVals[k][a], keyVals[k][b]);
+            if (cmp !== 0) return cmp * keyMuls[k];
+          }
+          return 0;
+        });
+      }
     }
     this._rowOrder = view;
     this._rebuildRowOrderMap();
@@ -307,25 +325,20 @@ export const filterSortMixin = {
     return inferred;
   },
 
-  _evalCondition(cond, v) {
+  _compileCondition(cond) {
     const { type, value, value2 } = cond;
 
     // 未入力（不完全）なフィルタ条件の場合は、フィルタリングを行わずすべて通過させる
     if (type === 'date-range') {
-      if ((value == null || value === '') && (value2 == null || value2 === '')) return true;
+      if ((value == null || value === '') && (value2 == null || value2 === '')) return { inactive: true };
     } else if (type === 'num-between') {
-      if (value == null || value === '' || value2 == null || value2 === '') return true;
+      if (value == null || value === '' || value2 == null || value2 === '') return { inactive: true };
     } else if (type !== 'date-today' && type !== 'date-this-week') {
-      if (value == null || value === '') return true;
+      if (value == null || value === '') return { inactive: true };
     }
+
     if (type.startsWith('text-')) {
-      const sv = v == null ? '' : String(v);
-      const pattern = String(value ?? '').toLowerCase();
-      const target = sv.toLowerCase();
-      if (type === 'text-contains') return target.includes(pattern);
-      if (type === 'text-starts')   return target.startsWith(pattern);
-      if (type === 'text-ends')     return target.endsWith(pattern);
-      if (type === 'text-equals')   return target === pattern;
+      return { kind: 'text', type, pattern: String(value ?? '').toLowerCase() };
     }
     if (type.startsWith('num-')) {
       // 閾値の検証は行値の判定より先に行う。後回しにすると、不正な閾値のときに
@@ -333,71 +346,123 @@ export const filterSortMixin = {
       const val = Number(value);
       const val2 = type === 'num-between' ? Number(value2) : 0;
       if (!Number.isFinite(val) || !Number.isFinite(val2)) {
-        // _evalCondition は行ごとに呼ばれるため、警告は条件ごとに1回だけ出す
+        // _compileCondition は条件ごとに1回だけ呼ばれるため、警告も条件ごとに1回だけ出す
         warnOnce(
           `num-threshold:${type}:${String(value)}:${String(value2)}`,
           `CanvasSheet: 数値フィルタ条件 "${type}" の閾値が数値として解釈できません (${JSON.stringify(value)}). この条件を無視します。`
         );
-        return true;
+        return { inactive: true };
       }
-      const n = typeof v === 'number' ? v : parseFloat(v);
-      if (!Number.isFinite(n)) return false;
-      if (type === 'num-eq')      return n === val;
-      if (type === 'num-neq')     return n !== val;
-      if (type === 'num-lt')      return n < val;
-      if (type === 'num-lte')     return n <= val;
-      if (type === 'num-gt')      return n > val;
-      if (type === 'num-gte')     return n >= val;
-      if (type === 'num-between') {
-        const lo = Math.min(val, val2);
-        const hi = Math.max(val, val2);
-        return n >= lo && n <= hi;
-      }
+      return {
+        kind: 'num',
+        type,
+        val,
+        lo: Math.min(val, val2),
+        hi: Math.max(val, val2),
+      };
     }
     if (type.startsWith('date-')) {
-      const d = v instanceof Date ? v : (v ? new Date(v) : null);
-      if (!d || isNaN(d.getTime())) return false;
       const today = new Date(); today.setHours(0, 0, 0, 0);
+      const todayMs = today.getTime();
       const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowMs = tomorrow.getTime();
       if (type === 'date-today') {
-        const ds = new Date(d); ds.setHours(0, 0, 0, 0);
-        return ds.getTime() === today.getTime();
+        return { kind: 'date', type, startMs: todayMs, endMs: tomorrowMs };
       }
       if (type === 'date-this-week') {
         const weekStart = new Date(today);
         weekStart.setDate(today.getDate() - today.getDay());
         const weekEnd = new Date(weekStart); weekEnd.setDate(weekStart.getDate() + 7);
-        return d >= weekStart && d < weekEnd;
+        return { kind: 'date', type, startMs: weekStart.getTime(), endMs: weekEnd.getTime() };
       }
       if (type === 'date-past-n') {
         const n = parseInt(value, 10);
-        if (!Number.isFinite(n) || n < 1) return false;
+        if (!Number.isFinite(n) || n < 1) return { kind: 'date', type, alwaysFalse: true };
         const start = new Date(today); start.setDate(today.getDate() - n);
-        return d >= start && d < tomorrow;
+        return { kind: 'date', type, startMs: start.getTime(), endMs: tomorrowMs };
       }
       if (type === 'date-range') {
         const from = value ? new Date(value) : null;
-        const to   = value2 ? new Date(value2) : null;
-        if (from && !isNaN(from.getTime())) { from.setHours(0, 0, 0, 0); if (d < from) return false; }
-        if (to   && !isNaN(to.getTime()))   { to.setHours(23, 59, 59, 999); if (d > to) return false; }
+        const to = value2 ? new Date(value2) : null;
+        let fromMs = null;
+        let toMs = null;
+        if (from && !isNaN(from.getTime())) { from.setHours(0, 0, 0, 0); fromMs = from.getTime(); }
+        if (to && !isNaN(to.getTime())) { to.setHours(23, 59, 59, 999); toMs = to.getTime(); }
+        return { kind: 'date', type, fromMs, toMs };
+      }
+    }
+    return { inactive: true };
+  },
+
+  _evalCondition(cond, v, compiled = null) {
+    const c = compiled || this._compileCondition(cond);
+    if (c.inactive) return true;
+
+    if (c.kind === 'text') {
+      const sv = v == null ? '' : String(v);
+      const target = sv.toLowerCase();
+      if (c.type === 'text-contains') return target.includes(c.pattern);
+      if (c.type === 'text-starts')   return target.startsWith(c.pattern);
+      if (c.type === 'text-ends')     return target.endsWith(c.pattern);
+      if (c.type === 'text-equals')   return target === c.pattern;
+      return true;
+    }
+    if (c.kind === 'num') {
+      const n = typeof v === 'number' ? v : parseFloat(v);
+      if (!Number.isFinite(n)) return false;
+      if (c.type === 'num-eq')      return n === c.val;
+      if (c.type === 'num-neq')     return n !== c.val;
+      if (c.type === 'num-lt')      return n < c.val;
+      if (c.type === 'num-lte')     return n <= c.val;
+      if (c.type === 'num-gt')      return n > c.val;
+      if (c.type === 'num-gte')     return n >= c.val;
+      if (c.type === 'num-between') return n >= c.lo && n <= c.hi;
+      return true;
+    }
+    if (c.kind === 'date') {
+      const d = v instanceof Date ? v : (v ? new Date(v) : null);
+      if (!d || isNaN(d.getTime())) return false;
+      if (c.alwaysFalse) return false;
+      const ms = d.getTime();
+      if (c.type === 'date-today' || c.type === 'date-this-week' || c.type === 'date-past-n') {
+        return ms >= c.startMs && ms < c.endMs;
+      }
+      if (c.type === 'date-range') {
+        if (c.fromMs !== null && ms < c.fromMs) return false;
+        if (c.toMs !== null && ms > c.toMs) return false;
         return true;
       }
     }
     return true;
   },
 
-  _rowPassesFilters(row) {
+  _compileFilters() {
+    const compiled = [];
     for (const [colIdx, spec] of this._filters) {
       const field = this._columns[colIdx]?.field;
       if (!field) continue;
-      const v = row[field];
-      if (spec.predicate) {
-        if (!spec.predicate(v, row)) return false;
-      } else if (spec.condition) {
-        if (!this._evalCondition(spec.condition, v)) return false;
-      } else if (spec.values) {
+      compiled.push({
+        field,
+        predicate: spec.predicate || null,
+        condition: spec.condition || null,
+        compiledCond: spec.condition ? this._compileCondition(spec.condition) : null,
+        values: spec.values || null,
+      });
+    }
+    return compiled;
+  },
+
+  _rowPassesCompiledFilters(row, compiledFilters) {
+    for (let i = 0; i < compiledFilters.length; i++) {
+      const f = compiledFilters[i];
+      const v = row[f.field];
+      if (f.predicate) {
+        if (!f.predicate(v, row)) return false;
+      } else if (f.condition) {
+        if (!this._evalCondition(f.condition, v, f.compiledCond)) return false;
+      } else if (f.values) {
         const key = this._filterKey(v);
-        if (!spec.values.has(key)) return false;
+        if (!f.values.has(key)) return false;
       }
     }
     return true;

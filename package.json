@@ -21,7 +21,7 @@
     "build:js": "esbuild src/CanvasSheet.js --bundle --minify --sourcemap --outfile=dist/CanvasSheet.min.js --format=esm",
     "build:css": "esbuild src/styles.css --minify --outfile=dist/styles.min.css",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node test/datasets-shape.js && node test/column-formatting.js && node test/chunk-threshold-config.js && node test/frozen-columns-visibility.js && node test/frozen-columns-extended.js && node test/button-link-cell.js && node test/multi-level-header.js && node test/selection-stats-and-autocomplete.js && node test/lifecycle-destroy-guard.js && node test/data-api-format.js && node test/data-api-csv-validate.js && node test/filter-sort-logic.js && node test/csv-sanitize.js && node test/theme-modern.js && node test/file-adapter.js && node test/hash-sync.js",
+    "test:unit": "node test/datasets-shape.js && node test/column-formatting.js && node test/chunk-threshold-config.js && node test/frozen-columns-visibility.js && node test/frozen-columns-extended.js && node test/button-link-cell.js && node test/multi-level-header.js && node test/selection-stats-and-autocomplete.js && node test/lifecycle-destroy-guard.js && node test/data-api-format.js && node test/data-api-csv-validate.js && node test/filter-sort-logic.js && node test/csv-sanitize.js && node test/theme-modern.js && node test/file-adapter.js && node test/hash-sync.js && node test/perf-optimizations.js",
     "test:e2e": "node test/run-e2e.js"
   },
   "repository": {

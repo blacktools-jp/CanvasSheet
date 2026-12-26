@@ -35,6 +35,18 @@ export const editingMixin = {
       value = value.slice(0, 100000);
     }
 
+    const UNPARSED = Symbol('unparsed');
+    const parsedByCol = new Array(endCol - col).fill(UNPARSED);
+    const getParsedForCol = (c, colDef) => {
+      const idx = c - col;
+      let parsed = parsedByCol[idx];
+      if (parsed === UNPARSED) {
+        parsed = this._parseInputValue(value, colDef);
+        parsedByCol[idx] = parsed;
+      }
+      return parsed instanceof Date ? new Date(parsed.getTime()) : parsed;
+    };
+
     const totalCells = (endRow - row) * (endCol - col);
     if (this._chunkThreshold > 0 && totalCells > this._chunkThreshold) {
       const prevState = new Map();
@@ -49,7 +61,7 @@ export const editingMixin = {
             if (this._isCellLocked(currentR, c)) continue;
             const colDef = this._columns[c];
             if (colDef.visible === false) continue;
-            const newVal = this._parseInputValue(value, colDef);
+            const newVal = getParsedForCol(c, colDef);
             const oldVal = this._data[dataIdx][colDef.field];
             if (!this._valuesEqual(oldVal, newVal)) {
               if (!prevState.has(dataIdx)) prevState.set(dataIdx, this._rowState.get(dataIdx));
@@ -107,7 +119,7 @@ export const editingMixin = {
         if (this._isCellLocked(r, c)) continue;
         const colDef = this._columns[c];
         if (colDef.visible === false) continue;
-        const newVal = this._parseInputValue(value, colDef);
+        const newVal = getParsedForCol(c, colDef);
         const oldVal = this._data[dataIdx][colDef.field];
         if (!this._valuesEqual(oldVal, newVal)) {
           changes.push({ dataIdx, field: colDef.field, oldVal, newVal });

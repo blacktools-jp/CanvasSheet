@@ -20,13 +20,20 @@ export const layoutMixin = {
 
     const tw = Math.max(this._viewportW, this._totalWidth());
     const th = Math.max(this._viewportH, this._totalHeight());
-    this.canvasHost.style.width = tw + 'px';
-    this.canvasHost.style.height = th + 'px';
+    const twStr = tw + 'px';
+    const thStr = th + 'px';
+    if (this.canvasHost.style.width !== twStr) this.canvasHost.style.width = twStr;
+    if (this.canvasHost.style.height !== thStr) this.canvasHost.style.height = thStr;
 
-    this.canvas.style.width = this._viewportW + 'px';
-    this.canvas.style.height = this._viewportH + 'px';
-    this.canvas.width = Math.round(this._viewportW * this._dpr);
-    this.canvas.height = Math.round(this._viewportH * this._dpr);
+    const vwStr = this._viewportW + 'px';
+    const vhStr = this._viewportH + 'px';
+    if (this.canvas.style.width !== vwStr) this.canvas.style.width = vwStr;
+    if (this.canvas.style.height !== vhStr) this.canvas.style.height = vhStr;
+
+    const cw = Math.round(this._viewportW * this._dpr);
+    const ch = Math.round(this._viewportH * this._dpr);
+    if (this.canvas.width !== cw) this.canvas.width = cw;
+    if (this.canvas.height !== ch) this.canvas.height = ch;
     this.ctx.setTransform(this._dpr, 0, 0, this._dpr, 0, 0);
   },
 

@@ -382,5 +382,44 @@ console.log('--- filter-sort-logic: _evalCondition / _filterKey / _compareValues
   ok(result === 0, '_compareValues(undefined, undefined) → 0');
 }
 
+// Test 28: _applySort() with compiled condition filters & multi-column sort stability
+{
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const yesterday = new Date(today.getTime() - 86400000);
+  const mock = createMock();
+  mock._columns = [
+    { field: 'name' },
+    { field: 'score', type: 'number' },
+    { field: 'dt', type: 'date' },
+  ];
+  mock._data = [
+    { name: 'B', score: 20, dt: today },
+    { name: 'A', score: 20, dt: today },
+    { name: 'C', score: 10, dt: yesterday },
+    { name: 'D', score: 30, dt: today },
+  ];
+  mock._rowOrder = [0, 1, 2, 3];
+  mock._filteringMode = 'api';
+  mock._filters = new Map([
+    [1, { condition: { type: 'num-gte', value: 20 } }],
+    [2, { condition: { type: 'date-today' } }],
+  ]);
+  mock._sort = [
+    { col: 1, dir: 'asc' },
+    { col: 0, dir: 'asc' },
+  ];
+  mock._rebuildRowOrderMap = () => {};
+
+  mock._applySort();
+  ok(
+    mock._rowOrder.length === 3 &&
+    mock._rowOrder[0] === 1 &&
+    mock._rowOrder[1] === 0 &&
+    mock._rowOrder[2] === 3,
+    '_applySort() with compiled num/date filters & multi-column sort produces [1, 0, 3]'
+  );
+}
+
 console.log(`\nResults: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

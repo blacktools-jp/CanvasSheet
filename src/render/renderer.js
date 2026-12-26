@@ -1068,25 +1068,31 @@ export const rendererMixin = {
   },
 };
 
+const _patternFmtCache = new Map();
+
 function formatPatternNumber(value, pattern) {
   if (value == null || Number.isNaN(value)) return '';
-  const isPercent = pattern.includes('%');
-  const num = isPercent ? value * 100 : value;
-
-  let dec = 0;
-  const matchDec = pattern.match(/\.([0#]+)/);
-  if (matchDec) dec = matchDec[1].length;
-
-  const nf = new Intl.NumberFormat(undefined, {
-    minimumFractionDigits: dec,
-    maximumFractionDigits: dec,
-    useGrouping: pattern.includes(','),
-  });
-  const formattedNum = nf.format(num);
-
-  if (isPercent) return formattedNum + '%';
-  const prefix = pattern.replace(/[#,0\.\%-]/g, '');
-  return prefix + formattedNum;
+  let entry = _patternFmtCache.get(pattern);
+  if (entry === undefined) {
+    const isPercent = pattern.includes('%');
+    let dec = 0;
+    const matchDec = pattern.match(/\.([0#]+)/);
+    if (matchDec) dec = matchDec[1].length;
+    const nf = new Intl.NumberFormat(undefined, {
+      minimumFractionDigits: dec,
+      maximumFractionDigits: dec,
+      useGrouping: pattern.includes(','),
+    });
+    const prefix = isPercent ? '' : pattern.replace(/[#,0\.\%-]/g, '');
+    entry = { nf, isPercent, prefix };
+    if (_patternFmtCache.size >= 5000) {
+      _patternFmtCache.delete(_patternFmtCache.keys().next().value);
+    }
+    _patternFmtCache.set(pattern, entry);
+  }
+  const num = entry.isPercent ? value * 100 : value;
+  const formattedNum = entry.nf.format(num);
+  return entry.isPercent ? formattedNum + '%' : entry.prefix + formattedNum;
 }
 
 function formatPatternDate(value, pattern) {

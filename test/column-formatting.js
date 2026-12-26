@@ -94,5 +94,22 @@ if (sheet.setColumnStyle) {
 const updatedStyleStatus = sheet._columns[4].style;
 assert(updatedStyleStatus && updatedStyleStatus.bg === '#e8f5e9', `setColumnStyle updates column style bg`);
 
+// 5. Pattern cache consistency & >5000 eviction
+{
+  const colCacheTest = { field: 'v', numberFormat: '0.00' };
+  const a1 = sheet._formatValue(12.3, colCacheTest);
+  colCacheTest._fmtCache?.clear();
+  const a2 = sheet._formatValue(12.3, colCacheTest);
+  assert(a1 === '12.30' && a2 === '12.30', `pattern cache repeat hit produces '12.30'`);
+
+  // Trigger >5000 distinct pattern eviction and verify formatting remains exact
+  for (let i = 0; i < 5010; i++) {
+    const c = { field: 'v', numberFormat: `P${i}#,##0.0` };
+    sheet._formatValue(1000, c);
+  }
+  const afterEvict = sheet._formatValue(1500, { field: 'v', numberFormat: '¥#,##0' });
+  assert(afterEvict === '¥1,500', `pattern cache after >5000 eviction formats '¥1,500' (got '${afterEvict}')`);
+}
+
 console.log(`\nResults: ${passes} passed, ${failures} failed`);
 if (failures > 0) process.exit(1);

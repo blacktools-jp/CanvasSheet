@@ -33,6 +33,7 @@
       <a href="#code">コード例</a>
       <a href="#compare">比較</a>
       <a href="#install">始め方</a>
+      <a href="#fit">向いているケース</a>
     </nav>
     <span class="nav-spacer"></span>
     <div class="nav-cta">
@@ -58,7 +59,7 @@
       </div>
       <div class="hero-meta">
         <span class="item"><strong>0</strong> 依存パッケージ</span>
-        <span class="item"><strong>~30KB</strong> gzipped (~107KB min)</span>
+        <span class="item"><strong>~35KB</strong> gzipped (~127KB min)</span>
         <span class="item"><strong>ESM</strong> モジュール</span>
       </div>
     </div>
@@ -83,13 +84,23 @@
   </div>
 </section>
 
+<!-- ====== Screenshot ====== -->
+<section style="padding: 8px 0 0;">
+  <div class="container">
+    <figure style="margin:0;">
+      <img src="../docs/images/showcase-overview.png" alt="CanvasSheet の画面例（顧客管理ダッシュボード）" style="width:100%; height:auto; border:1px solid var(--line, #e2e8f0); border-radius:12px; display:block;" />
+      <figcaption style="color:var(--ink-mute); font-size:12px; margin-top:8px; text-align:center;">画面例：業務ダッシュボード風のデモ。表示されているデータはすべて架空のものです。実際に触れるライブデモは下にあります。</figcaption>
+    </figure>
+  </div>
+</section>
+
 <!-- ====== Features ====== -->
 <section id="features">
   <div class="container">
     <div class="section-head">
       <span class="eyebrow"><span class="dot"></span>Features</span>
       <h2>業務システムに必要なものを、ひと通り。</h2>
-      <p>SpreadJS / AG Grid に近い操作感を、軽量な依存ゼロのバンドルで。</p>
+      <p>大手商用スプレッドシート／グリッド製品に近い操作感を、軽量な依存ゼロのバンドルで。</p>
     </div>
 
     <div class="features">
@@ -159,7 +170,7 @@
           </svg>
         </div>
         <h3>テーマ切替</h3>
-        <p>SpreadJS / Excel / Google Sheets 風のテーマを内蔵。CSS 変数のみで簡単にブランドカラーへ調整できます。</p>
+        <p>複数の表計算ソフト風テーマを内蔵。CSS 変数のみで簡単にブランドカラーへ調整できます。</p>
       </div>
 
       <div class="feature">
@@ -341,9 +352,9 @@
         </label>
         <label>テーマ
           <select id="demoTheme">
-            <option value="spreadjs">SpreadJS 風</option>
-            <option value="excel">Excel 365 風</option>
-            <option value="google">Google Sheets 風</option>
+            <option value="spreadjs">クラシック（表計算風）</option>
+            <option value="excel">モダン（オフィス風）</option>
+            <option value="google">クリーン（Web 風）</option>
           </select>
         </label>
       </div>
@@ -493,9 +504,9 @@
           <tr>
             <th></th>
             <th class="us">CanvasSheet</th>
-            <th>SpreadJS</th>
-            <th>AG Grid</th>
-            <th>Handsontable</th>
+            <th>A社製品</th>
+            <th>B社製品</th>
+            <th>C社製品</th>
           </tr>
         </thead>
         <tbody>
@@ -503,8 +514,8 @@
             <td class="feat">ライセンス</td>
             <td class="us">未設定</td>
             <td>商用</td>
-            <td>MIT / 商用 (Enterprise)</td>
-            <td>商用 (非商用 Free)</td>
+            <td>OSS / 商用</td>
+            <td>商用</td>
           </tr>
           <tr>
             <td class="feat">レンダリング</td>
@@ -522,24 +533,24 @@
           </tr>
           <tr>
             <td class="feat">バンドルサイズ</td>
-            <td class="us">~30 KB (gzipped) / ~107 KB (min)</td>
-            <td>~1 MB+</td>
-            <td>~500 KB+</td>
-            <td>~500 KB+</td>
+            <td class="us">~35 KB (gzipped) / ~127 KB (min)</td>
+            <td>大</td>
+            <td>中〜大</td>
+            <td>中〜大</td>
           </tr>
           <tr>
             <td class="feat">Excel 互換コピペ</td>
             <td class="us"><span class="yes">対応</span></td>
             <td><span class="yes">対応</span></td>
-            <td><span class="partial">Enterprise</span></td>
+            <td><span class="partial">有償版のみ</span></td>
             <td><span class="yes">対応</span></td>
           </tr>
           <tr>
             <td class="feat">条件付き書式</td>
             <td class="us"><span class="yes">関数ベース</span></td>
-            <td><span class="yes">ルール</span></td>
-            <td><span class="yes">cellStyle</span></td>
-            <td><span class="yes">renderer</span></td>
+            <td><span class="yes">対応</span></td>
+            <td><span class="yes">対応</span></td>
+            <td><span class="yes">対応</span></td>
           </tr>
           <tr>
             <td class="feat">変更追跡 (delta save)</td>
@@ -553,7 +564,7 @@
             <td class="us"><span class="no">非対応</span></td>
             <td><span class="yes">対応</span></td>
             <td><span class="no">非対応</span></td>
-            <td><span class="yes">HyperFormula</span></td>
+            <td><span class="yes">対応</span></td>
           </tr>
           <tr>
             <td class="feat">フレームワーク</td>
@@ -566,7 +577,7 @@
       </table>
     </div>
     <p class="small" style="color:var(--ink-mute); font-size:12px; margin-top:12px; text-align:center;">
-      ※ 各製品の機能・サイズは公開情報に基づく目安です。最新の仕様は各公式ドキュメントをご確認ください。
+      ※ A〜C社製品は代表的な商用グリッド／スプレッドシート系ライブラリの一般的な構成に基づく目安です。
     </p>
   </div>
 </section>
@@ -586,14 +597,14 @@
         <pre><span class="c">&lt;!-- index.html --&gt;</span>
 &lt;<span class="a">script type</span>=<span class="s">"module"</span>&gt;
   <span class="a">import</span> { CanvasSheet }
-    <span class="a">from</span> <span class="s">'https://cdn.example/canvas-sheet'</span>;
+    <span class="a">from</span> <span class="s">'https://cdn.jsdelivr.net/gh/blacktools-jp/CanvasSheet@main/dist/CanvasSheet.min.js'</span>;
   <span class="a">new</span> CanvasSheet(<span class="s">'#grid'</span>, opts);
 &lt;/<span class="a">script</span>&gt;</pre>
       </div>
       <div class="install-card">
         <h4>npm で組込み</h4>
-        <pre><span class="c"># パッケージインストール</span>
-npm install canvas-sheet
+        <pre><span class="c"># GitHub リポジトリからインストール</span>
+npm install github:blacktools-jp/CanvasSheet
 
 <span class="c"># 任意の bundler で import</span>
 <span class="a">import</span> { CanvasSheet }
@@ -608,6 +619,42 @@ cp -r canvas-sheet/src
 <span class="c"># ES Module としてロード</span>
 <span class="a">import</span> { CanvasSheet }
   <span class="a">from</span> <span class="s">'./vendor/canvas-sheet/CanvasSheet.js'</span>;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== Fit ====== -->
+<section id="fit" class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow"><span class="dot"></span>Fit</span>
+      <h2>向いているケース、向いていないケース。</h2>
+      <p>合わない用途に無理に使うと、どのライブラリでもつらくなります。先に線引きを書いておきます。</p>
+    </div>
+    <div class="install-grid">
+      <div class="install-card">
+        <h4>向いているケース</h4>
+        <ul style="margin:0; padding-left:1.2em; line-height:1.9;">
+          <li>業務システムの一覧・編集画面に、Excel に近い操作感のグリッドを組み込みたい</li>
+          <li>大量のデータを一気に表示し、スクロールや編集で詰まらせたくない</li>
+          <li>既存グリッド製品のカスタマイズが思い通りいかず、軽量で余計な機能のないものを探している</li>
+          <li>依存パッケージを増やさず、Vanilla JS のまま組み込みたい</li>
+          <li>変更した分だけをサーバーへ送る保存フロー（変更追跡）を作りたい</li>
+          <li>列・行・セル単位で、表示と編集の可否を切り替えたい</li>
+          <li>kintone のようなデータベースや自社 API とつないで、一覧編集の画面にしたい</li>
+          <li>AI にコードを書かせる前提で、API が素直で読みやすいグリッドが欲しい</li>
+        </ul>
+      </div>
+      <div class="install-card">
+        <h4>向いていないケース</h4>
+        <ul style="margin:0; padding-left:1.2em; line-height:1.9;">
+          <li>セル同士の計算式（数式エンジン）が必要な用途。CanvasSheet は数式に非対応です</li>
+          <li>ピボット集計やグラフ描画まで、1 製品でまかないたい場合</li>
+          <li>React / Vue 向けの公式コンポーネントが前提のプロジェクト</li>
+          <li>ベンダーのサポート契約や SLA が必要な調達</li>
+          <li>認証・認可そのものをグリッドに持たせたい場合。CanvasSheet は渡された表示／編集状態を適用するだけで、認証やサーバー側の認可は行いません</li>
+        </ul>
       </div>
     </div>
   </div>
@@ -641,7 +688,9 @@ cp -r canvas-sheet/src
     <span class="sp"></span>
     <a href="../examples/basic.html">Basic</a>
     <a href="../examples/showcase.html">Showcase</a>
+    <a href="https://github.com/blacktools-jp/CanvasSheet/blob/main/docs/DIST.md" target="_blank" rel="noopener noreferrer">配布ガイド</a>
     <a href="https://github.com/blacktools-jp/CanvasSheet" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://x.com/switch_mk" target="_blank" rel="noopener">X（問い合わせは DM へ）</a>
     <span class="copy">&copy; 2026 Blacktools</span>
   </div>
 </footer>
